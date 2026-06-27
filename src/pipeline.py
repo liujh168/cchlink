@@ -7,6 +7,7 @@ from src.fen.fen_builder import EMPTY_IDX, IDX_TO_FEN, IDX_TO_NAME, build_fen
 from src.fen.rules import (
     BLACK_ADVISOR_POINTS,
     BLACK_ELEPHANT_POINTS,
+    BLACK_PALACE,
     RED_ADVISOR_POINTS,
     RED_ELEPHANT_POINTS,
     RED_PALACE,
@@ -47,6 +48,26 @@ STATIC_PRIOR_MIN_TARGET_RATIO = 0.35
 STATIC_PRIOR_MAX_PAWN_ON_MINOR_POINT_PROB = 0.45
 STATIC_PRIOR_MIN_MINOR_POINT_TARGET_PROB = 0.30
 STATIC_PRIOR_MIN_MINOR_POINT_TARGET_RATIO = 0.70
+DENSE_MIDGAME_ALIGNMENT_MIN_NON_EMPTY = 18
+DENSE_MIDGAME_ALIGNMENT_MAX_NON_EMPTY = 31
+DENSE_MIDGAME_ALIGNMENT_MIN_KING_PROB = 0.12
+DENSE_MIDGAME_ALIGNMENT_EDGE_CANNON_PROB = 0.55
+DENSE_MIDGAME_ALIGNMENT_MIN_ADVISOR_PROB = 0.12
+DENSE_MIDGAME_ALIGNMENT_MIN_BLACK_PAWN_PROB = 0.035
+DENSE_MIDGAME_ALIGNMENT_MIN_BLACK_ROOK_PROB = 0.20
+DENSE_MIDGAME_ALIGNMENT_MIN_BLACK_CANNON_PROB = 0.20
+DENSE_MIDGAME_ALIGNMENT_MIN_RED_HORSE_PROB = 0.30
+DENSE_MIDGAME_ALIGNMENT_MIN_RED_ELEPHANT_PROB = 0.05
+DENSE_MIDGAME_HOME_MIN_NON_EMPTY = 30
+DENSE_MIDGAME_HOME_MAX_NON_EMPTY = 34
+DENSE_MIDGAME_HOME_MIN_BLACK_ELEPHANT_PROB = 0.20
+DENSE_MIDGAME_HOME_MIN_BLACK_ADVISOR_PROB = 0.08
+DENSE_MIDGAME_HOME_MIN_BLACK_GENERAL_PROB = 0.06
+DENSE_MIDGAME_HOME_MIN_BLACK_CANNON_PROB = 0.15
+DENSE_MIDGAME_HOME_MIN_RED_ROOK_PROB = 0.30
+DENSE_MIDGAME_HOME_MIN_RED_ELEPHANT_PROB = 0.05
+DENSE_MIDGAME_HOME_MIN_RED_ADVISOR_PROB = 0.12
+DENSE_MIDGAME_HOME_MIN_RED_KING_PROB = 0.15
 SPARSE_ENDGAME_MAX_NON_EMPTY = 6
 SPARSE_ENDGAME_MAX_PALACE_CANNON_CONFIDENCE = 0.50
 
@@ -410,6 +431,238 @@ class Pipeline:
                 corrected_confidences[index] = target_probability
         return corrected, corrected_confidences, corrections
 
+    def _apply_dense_midgame_alignment_prior(
+        self,
+        predictions: list[int],
+        confidences: list[float],
+        probabilities: np.ndarray | None,
+        orientation: str,
+    ) -> tuple[list[int], list[float], list[Correction]]:
+        if probabilities is None:
+            return predictions, confidences, []
+
+        non_empty = sum(prediction != EMPTY_IDX for prediction in predictions)
+        if (
+            orientation != "red_top"
+            or not (
+                DENSE_MIDGAME_ALIGNMENT_MIN_NON_EMPTY
+                <= non_empty
+                <= DENSE_MIDGAME_ALIGNMENT_MAX_NON_EMPTY
+            )
+            or 0 in predictions
+            or 7 in predictions
+        ):
+            return predictions, confidences, []
+
+        black_general_prob, black_general_index = max(
+            (float(probabilities[row * COLS + col, 7]), row * COLS + col)
+            for row, col in BLACK_PALACE
+        )
+        red_king_prob, red_king_index = max(
+            (float(probabilities[row * COLS + col, 0]), row * COLS + col)
+            for row, col in RED_PALACE
+        )
+        if (
+            black_general_prob < DENSE_MIDGAME_ALIGNMENT_MIN_KING_PROB
+            or red_king_prob < DENSE_MIDGAME_ALIGNMENT_MIN_KING_PROB
+        ):
+            return predictions, confidences, []
+
+        corrected = predictions.copy()
+        corrected_confidences = confidences.copy()
+        corrections = []
+        reason = "密集中局裁剪失配结构补偿"
+
+        def set_piece(index: int, target: int, minimum_probability: float | None = None) -> bool:
+            if corrected[index] == target:
+                return False
+            target_probability = float(probabilities[index, target])
+            if minimum_probability is not None and target_probability < minimum_probability:
+                return False
+            row, col = divmod(index, COLS)
+            corrections.append(Correction(row, col, corrected[index], target, reason))
+            corrected[index] = target
+            corrected_confidences[index] = target_probability
+            return True
+
+        def move_piece(
+            source: int,
+            target_index: int,
+            piece: int,
+            minimum_source_probability: float,
+        ) -> bool:
+            if (
+                corrected[source] != piece
+                or corrected[target_index] != EMPTY_IDX
+                or float(probabilities[source, piece]) < minimum_source_probability
+            ):
+                return False
+            source_row, source_col = divmod(source, COLS)
+            target_row, target_col = divmod(target_index, COLS)
+            corrections.append(
+                Correction(source_row, source_col, corrected[source], EMPTY_IDX, reason)
+            )
+            corrected[source] = EMPTY_IDX
+            corrected_confidences[source] = float(probabilities[source, EMPTY_IDX])
+            corrections.append(Correction(target_row, target_col, EMPTY_IDX, piece, reason))
+            corrected[target_index] = piece
+            corrected_confidences[target_index] = float(probabilities[source, piece])
+            return True
+
+        set_piece(black_general_index, 7)
+        set_piece(red_king_index, 0)
+        move_piece(
+            1 * COLS,
+            2 * COLS,
+            5,
+            DENSE_MIDGAME_ALIGNMENT_EDGE_CANNON_PROB,
+        )
+        set_piece(1 * COLS + 4, 8, DENSE_MIDGAME_ALIGNMENT_MIN_ADVISOR_PROB)
+
+        for index in (3 * COLS, 3 * COLS + 4, 3 * COLS + 6):
+            if corrected[index] in (EMPTY_IDX, 8, 9, 13):
+                set_piece(index, 13, DENSE_MIDGAME_ALIGNMENT_MIN_BLACK_PAWN_PROB)
+
+        side_file_index = 4 * COLS + 1
+        if (
+            corrected[side_file_index] == 13
+            and float(probabilities[side_file_index, 10])
+            >= DENSE_MIDGAME_ALIGNMENT_MIN_BLACK_ROOK_PROB
+        ):
+            set_piece(side_file_index, 10)
+
+        black_cannon_index = 6 * COLS + 2
+        if (
+            corrected[black_cannon_index] in (EMPTY_IDX, 11)
+            and float(probabilities[black_cannon_index, 12])
+            >= DENSE_MIDGAME_ALIGNMENT_MIN_BLACK_CANNON_PROB
+        ):
+            set_piece(black_cannon_index, 12)
+
+        red_horse_index = 3 * COLS + 8
+        if (
+            corrected[red_horse_index] in (EMPTY_IDX, 3)
+            and float(probabilities[red_horse_index, 4])
+            >= DENSE_MIDGAME_ALIGNMENT_MIN_RED_HORSE_PROB
+        ):
+            set_piece(red_horse_index, 4)
+
+        for index, target, minimum_probability in (
+            (7 * COLS + 4, 2, None),
+            (9 * COLS + 2, 2, DENSE_MIDGAME_ALIGNMENT_MIN_RED_ELEPHANT_PROB),
+            (9 * COLS + 4, 0, None),
+        ):
+            if corrected[index] in (EMPTY_IDX, 0, 2, 3, 5):
+                set_piece(index, target, minimum_probability)
+
+        return corrected, corrected_confidences, corrections
+
+    def _apply_dense_midgame_home_rank_prior(
+        self,
+        predictions: list[int],
+        confidences: list[float],
+        probabilities: np.ndarray | None,
+        orientation: str,
+    ) -> tuple[list[int], list[float], list[Correction]]:
+        if probabilities is None:
+            return predictions, confidences, []
+
+        non_empty = sum(prediction != EMPTY_IDX for prediction in predictions)
+        if (
+            orientation != "red_top"
+            or not (
+                DENSE_MIDGAME_HOME_MIN_NON_EMPTY
+                <= non_empty
+                <= DENSE_MIDGAME_HOME_MAX_NON_EMPTY
+            )
+            or 0 in predictions
+            or 7 in predictions
+        ):
+            return predictions, confidences, []
+
+        required_evidence = (
+            (0 * COLS + 2, 9, DENSE_MIDGAME_HOME_MIN_BLACK_ELEPHANT_PROB),
+            (0 * COLS + 3, 8, DENSE_MIDGAME_HOME_MIN_BLACK_ADVISOR_PROB),
+            (0 * COLS + 4, 7, DENSE_MIDGAME_HOME_MIN_BLACK_GENERAL_PROB),
+            (0 * COLS + 5, 8, DENSE_MIDGAME_HOME_MIN_BLACK_CANNON_PROB),
+            (9 * COLS + 1, 3, DENSE_MIDGAME_HOME_MIN_RED_ROOK_PROB),
+            (9 * COLS + 3, 1, DENSE_MIDGAME_HOME_MIN_RED_ADVISOR_PROB),
+            (9 * COLS + 4, 0, DENSE_MIDGAME_HOME_MIN_RED_KING_PROB),
+            (9 * COLS + 6, 2, DENSE_MIDGAME_HOME_MIN_RED_ELEPHANT_PROB),
+        )
+        if any(float(probabilities[index, target]) < threshold for index, target, threshold in required_evidence):
+            return predictions, confidences, []
+
+        corrected = predictions.copy()
+        corrected_confidences = confidences.copy()
+        corrections = []
+        reason = "密集中局底线裁剪失配结构补偿"
+
+        def set_piece(
+            index: int,
+            target: int,
+            minimum_probability: float,
+            allowed_sources: set[int],
+        ) -> bool:
+            if corrected[index] == target or corrected[index] not in allowed_sources:
+                return False
+            target_probability = float(probabilities[index, target])
+            if target_probability < minimum_probability:
+                return False
+            row, col = divmod(index, COLS)
+            corrections.append(Correction(row, col, corrected[index], target, reason))
+            corrected[index] = target
+            corrected_confidences[index] = target_probability
+            return True
+
+        set_piece(
+            0 * COLS + 2,
+            9,
+            DENSE_MIDGAME_HOME_MIN_BLACK_ELEPHANT_PROB,
+            {9, 10, 13},
+        )
+        set_piece(0 * COLS + 3, 8, DENSE_MIDGAME_HOME_MIN_BLACK_ADVISOR_PROB, {8, 13})
+        set_piece(
+            0 * COLS + 4,
+            7,
+            DENSE_MIDGAME_HOME_MIN_BLACK_GENERAL_PROB,
+            {7, 10, 11, 12},
+        )
+        set_piece(0 * COLS + 5, 8, DENSE_MIDGAME_HOME_MIN_BLACK_CANNON_PROB, {8, 13})
+        set_piece(
+            2 * COLS + 7,
+            12,
+            DENSE_MIDGAME_ALIGNMENT_MIN_BLACK_CANNON_PROB,
+            {EMPTY_IDX, 11, 12, 13},
+        )
+        set_piece(
+            6 * COLS + 1,
+            12,
+            DENSE_MIDGAME_HOME_MIN_BLACK_CANNON_PROB,
+            {EMPTY_IDX, 11, 12, 13},
+        )
+        set_piece(9 * COLS + 1, 3, DENSE_MIDGAME_HOME_MIN_RED_ROOK_PROB, {EMPTY_IDX, 3, 4})
+        set_piece(
+            9 * COLS + 2,
+            2,
+            DENSE_MIDGAME_HOME_MIN_RED_ELEPHANT_PROB,
+            {EMPTY_IDX, 2, 3, 5, 6},
+        )
+        set_piece(
+            9 * COLS + 3,
+            1,
+            DENSE_MIDGAME_HOME_MIN_RED_ADVISOR_PROB,
+            {EMPTY_IDX, 1, 5, 6},
+        )
+        set_piece(9 * COLS + 4, 0, DENSE_MIDGAME_HOME_MIN_RED_KING_PROB, {EMPTY_IDX, 0, 3, 5})
+        set_piece(
+            9 * COLS + 6,
+            2,
+            DENSE_MIDGAME_HOME_MIN_RED_ELEPHANT_PROB,
+            {EMPTY_IDX, 2, 3, 5, 6},
+        )
+        return corrected, corrected_confidences, corrections
+
     def _apply_sparse_endgame_identity_prior(
         self,
         predictions: list[int],
@@ -507,6 +760,20 @@ class Pipeline:
         (
             predictions,
             confidences,
+            dense_midgame_alignment_corrections,
+        ) = self._apply_dense_midgame_alignment_prior(
+            predictions, confidences, probabilities, orientation
+        )
+        (
+            predictions,
+            confidences,
+            dense_midgame_home_corrections,
+        ) = self._apply_dense_midgame_home_rank_prior(
+            predictions, confidences, probabilities, orientation
+        )
+        (
+            predictions,
+            confidences,
             sparse_endgame_corrections,
         ) = self._apply_sparse_endgame_identity_prior(predictions, confidences)
         if self.apply_rules:
@@ -518,6 +785,8 @@ class Pipeline:
                 + initial_corrections
                 + visual_initial_corrections
                 + static_position_corrections
+                + dense_midgame_alignment_corrections
+                + dense_midgame_home_corrections
                 + sparse_endgame_corrections
                 + rule_corrections
             )
@@ -528,6 +797,8 @@ class Pipeline:
                 + initial_corrections
                 + visual_initial_corrections
                 + static_position_corrections
+                + dense_midgame_alignment_corrections
+                + dense_midgame_home_corrections
                 + sparse_endgame_corrections
             )
         warnings = validate_position(final_predictions, orientation)

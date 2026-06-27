@@ -229,6 +229,9 @@ python scripts/evaluate_stages.py --model data/models/checkpoint_standard_v4.pth
 
 评估会分别报告棋盘检测通过率、网格通过率、90 格准确率、整盘完全匹配率和延迟。
 `evaluation/real_manifest.csv` 是固定照片回归集，严禁将其中照片或其派生样本用于训练。
+当前真实清单已扩展到 22 张；`real_019_screen_midgame_red_top`、
+`real_020_screen_initial_red_top` 与 `real_021_screen_midgame_red_top` 均已纳入回归并整盘通过；
+`real_022_screen_midgame_red_top` 已加入清单，当前作为下一轮待攻克样本。
 
 如需定位剩余错误，可运行逐格诊断：
 
@@ -247,11 +250,12 @@ python scripts/diagnose_eval_errors.py \
 （99.96%），58/60 盘完全正确（96.67%）；三张人工确认预览全部完全正确。
 
 当前 v8 候选融合模式（v4/v5/v6/v8 权重 0.44/0.03/0.36/0.17）加近完整初始局模板补全、
-视觉占位补全、候选面积先验、士/象静态点概率先验与稀疏残局身份先验后，
+视觉占位补全、候选面积先验、士/象静态点概率先验、稀疏残局身份先验与密集中局裁剪失配结构补偿后，
 在固定清单上达到：标准评测 5400/5400 格正确、60/60 盘完全正确；真实照片回归集
-1546/1620 格正确（95.43%）、整盘 12/18。screen 子集提升到 599/630、整盘 3/7，
-wood 子集达到 615/630、整盘 6/7，initial 子集保持 720/720、整盘 8/8；剩余错误主要转向
-plastic midgame、非初始 wood opening/endgame 与 screen endgame 弱棋子召回。
+1892/1980 格正确（95.56%）、整盘 15/22。screen 子集为 945/990、整盘 6/11，
+wood 子集达到 615/630、整盘 6/7，plastic 子集 242/270、整盘 2/3，initial 子集保持
+810/810、整盘 9/9；剩余错误主要转向 plastic midgame、非初始 wood opening/endgame 与
+screen midgame/endgame 弱棋子召回。
 
 ## 开发状态
 

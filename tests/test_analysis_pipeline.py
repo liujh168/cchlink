@@ -286,6 +286,189 @@ def test_static_position_prior_replaces_weak_pawn_on_elephant_point():
     assert corrections
 
 
+def test_dense_midgame_alignment_prior_repairs_cropped_red_top_board():
+    pipeline = Pipeline.__new__(Pipeline)
+    predictions = [EMPTY_IDX] * 90
+    confidences = [0.60] * 90
+    probabilities = np.full((90, 15), 0.001, dtype=np.float32)
+    probabilities[:, EMPTY_IDX] = 0.90
+
+    seeded_pieces = {
+        0 * 9 + 4: 11,
+        1 * 9 + 0: 5,
+        1 * 9 + 4: 13,
+        2 * 9 + 6: 9,
+        2 * 9 + 8: 11,
+        3 * 9 + 8: 3,
+        4 * 9 + 1: 13,
+        4 * 9 + 8: 6,
+        5 * 9 + 0: 6,
+        5 * 9 + 6: 6,
+        6 * 9 + 1: 11,
+        6 * 9 + 2: 11,
+        7 * 9 + 1: 3,
+        7 * 9 + 2: 4,
+        7 * 9 + 4: 3,
+        7 * 9 + 6: 5,
+        7 * 9 + 7: 10,
+        8 * 9 + 4: 1,
+        9 * 9 + 2: 3,
+        9 * 9 + 4: 3,
+        9 * 9 + 6: 3,
+    }
+    for index, piece in seeded_pieces.items():
+        predictions[index] = piece
+        probabilities[index, piece] = 0.60
+
+    probabilities[0 * 9 + 4, 7] = 0.26
+    probabilities[9 * 9 + 4, 0] = 0.30
+    probabilities[1 * 9 + 0, 5] = 0.86
+    probabilities[1 * 9 + 4, 8] = 0.18
+    probabilities[3 * 9 + 0, 13] = 0.04
+    probabilities[3 * 9 + 4, 13] = 0.07
+    probabilities[3 * 9 + 6, 13] = 0.14
+    probabilities[4 * 9 + 1, 10] = 0.28
+    probabilities[6 * 9 + 2, 12] = 0.33
+    probabilities[3 * 9 + 8, 4] = 0.45
+    probabilities[9 * 9 + 2, 2] = 0.12
+
+    corrected, _, corrections = pipeline._apply_dense_midgame_alignment_prior(
+        predictions, confidences, probabilities, "red_top"
+    )
+
+    assert corrected[0 * 9 + 4] == 7
+    assert corrected[9 * 9 + 4] == 0
+    assert corrected[1 * 9 + 0] == EMPTY_IDX
+    assert corrected[2 * 9 + 0] == 5
+    assert corrected[1 * 9 + 4] == 8
+    assert corrected[3 * 9 + 0] == 13
+    assert corrected[3 * 9 + 4] == 13
+    assert corrected[3 * 9 + 6] == 13
+    assert corrected[4 * 9 + 1] == 10
+    assert corrected[6 * 9 + 2] == 12
+    assert corrected[3 * 9 + 8] == 4
+    assert corrected[7 * 9 + 4] == 2
+    assert corrected[9 * 9 + 2] == 2
+    assert corrections
+
+
+def test_dense_midgame_alignment_prior_rejects_other_orientations():
+    pipeline = Pipeline.__new__(Pipeline)
+    predictions = [EMPTY_IDX] * 90
+    confidences = [0.60] * 90
+    probabilities = np.full((90, 15), 0.001, dtype=np.float32)
+    probabilities[:, EMPTY_IDX] = 0.90
+    for index in range(20):
+        predictions[index] = 3
+        probabilities[index, 3] = 0.60
+    predictions[0] = 11
+    probabilities[0, 7] = 0.30
+    predictions[9 * 9 + 4] = 3
+    probabilities[9 * 9 + 4, 0] = 0.30
+
+    corrected, corrected_confidences, corrections = pipeline._apply_dense_midgame_alignment_prior(
+        predictions, confidences, probabilities, "red_bottom"
+    )
+
+    assert corrected == predictions
+    assert corrected_confidences == confidences
+    assert corrections == []
+
+
+def test_dense_midgame_home_rank_prior_repairs_clipped_home_rank_board():
+    pipeline = Pipeline.__new__(Pipeline)
+    predictions = [EMPTY_IDX] * 90
+    confidences = [0.60] * 90
+    probabilities = np.full((90, 15), 0.001, dtype=np.float32)
+    probabilities[:, EMPTY_IDX] = 0.90
+
+    seeded_pieces = {
+        0 * 9 + 1: 10,
+        0 * 9 + 2: 10,
+        0 * 9 + 3: 13,
+        0 * 9 + 4: 10,
+        0 * 9 + 5: 13,
+        0 * 9 + 8: 10,
+        2 * 9 + 2: 11,
+        2 * 9 + 4: 9,
+        2 * 9 + 6: 11,
+        2 * 9 + 7: 11,
+        3 * 9 + 0: 13,
+        3 * 9 + 4: 13,
+        3 * 9 + 6: 13,
+        3 * 9 + 8: 13,
+        4 * 9 + 2: 13,
+        5 * 9 + 2: 6,
+        5 * 9 + 6: 6,
+        5 * 9 + 7: 5,
+        6 * 9 + 0: 6,
+        6 * 9 + 1: 13,
+        6 * 9 + 4: 6,
+        6 * 9 + 8: 6,
+        7 * 9 + 2: 4,
+        7 * 9 + 4: 5,
+        7 * 9 + 6: 4,
+        9 * 9 + 1: 4,
+        9 * 9 + 2: 5,
+        9 * 9 + 3: 6,
+        9 * 9 + 4: 5,
+        9 * 9 + 5: 1,
+        9 * 9 + 6: 5,
+        9 * 9 + 8: 3,
+    }
+    for index, piece in seeded_pieces.items():
+        predictions[index] = piece
+        probabilities[index, piece] = 0.60
+
+    probabilities[0 * 9 + 2, 9] = 0.25
+    probabilities[0 * 9 + 3, 8] = 0.11
+    probabilities[0 * 9 + 4, 7] = 0.08
+    probabilities[0 * 9 + 5, 8] = 0.20
+    probabilities[2 * 9 + 7, 12] = 0.35
+    probabilities[6 * 9 + 1, 12] = 0.20
+    probabilities[9 * 9 + 1, 3] = 0.37
+    probabilities[9 * 9 + 2, 2] = 0.07
+    probabilities[9 * 9 + 3, 1] = 0.16
+    probabilities[9 * 9 + 4, 0] = 0.19
+    probabilities[9 * 9 + 6, 2] = 0.13
+
+    corrected, _, corrections = pipeline._apply_dense_midgame_home_rank_prior(
+        predictions, confidences, probabilities, "red_top"
+    )
+
+    assert corrected[0 * 9 + 2] == 9
+    assert corrected[0 * 9 + 3] == 8
+    assert corrected[0 * 9 + 4] == 7
+    assert corrected[0 * 9 + 5] == 8
+    assert corrected[2 * 9 + 7] == 12
+    assert corrected[6 * 9 + 1] == 12
+    assert corrected[9 * 9 + 1] == 3
+    assert corrected[9 * 9 + 2] == 2
+    assert corrected[9 * 9 + 3] == 1
+    assert corrected[9 * 9 + 4] == 0
+    assert corrected[9 * 9 + 6] == 2
+    assert corrections
+
+
+def test_dense_midgame_home_rank_prior_rejects_without_home_rank_evidence():
+    pipeline = Pipeline.__new__(Pipeline)
+    predictions = [EMPTY_IDX] * 90
+    confidences = [0.60] * 90
+    probabilities = np.full((90, 15), 0.001, dtype=np.float32)
+    probabilities[:, EMPTY_IDX] = 0.90
+    for index in range(30):
+        predictions[index] = 3
+        probabilities[index, 3] = 0.60
+
+    corrected, corrected_confidences, corrections = pipeline._apply_dense_midgame_home_rank_prior(
+        predictions, confidences, probabilities, "red_top"
+    )
+
+    assert corrected == predictions
+    assert corrected_confidences == confidences
+    assert corrections == []
+
+
 def test_sparse_endgame_identity_prior_restores_missing_red_king_and_horse():
     pipeline = Pipeline.__new__(Pipeline)
     predictions = [EMPTY_IDX] * 90
