@@ -469,6 +469,371 @@ def test_dense_midgame_home_rank_prior_rejects_without_home_rank_evidence():
     assert corrections == []
 
 
+def test_dense_midgame_shifted_home_rank_prior_repairs_right_shifted_home_rank_board():
+    pipeline = Pipeline.__new__(Pipeline)
+    predictions = [EMPTY_IDX] * 90
+    confidences = [0.60] * 90
+    probabilities = np.full((90, 15), 0.001, dtype=np.float32)
+    probabilities[:, EMPTY_IDX] = 0.90
+
+    seeded_pieces = {
+        0 * 9 + 3: 8,
+        0 * 9 + 4: 11,
+        0 * 9 + 5: 13,
+        0 * 9 + 6: 9,
+        0 * 9 + 7: 10,
+        1 * 9 + 4: 13,
+        2 * 9 + 2: 11,
+        2 * 9 + 4: 9,
+        2 * 9 + 6: 11,
+        2 * 9 + 7: 12,
+        3 * 9 + 0: 13,
+        3 * 9 + 1: 12,
+        3 * 9 + 8: 13,
+        4 * 9 + 2: 13,
+        4 * 9 + 4: 5,
+        4 * 9 + 6: 13,
+        5 * 9 + 7: 4,
+        6 * 9 + 0: 4,
+        6 * 9 + 2: 6,
+        6 * 9 + 3: 11,
+        6 * 9 + 4: 4,
+        6 * 9 + 6: 6,
+        6 * 9 + 8: 6,
+        7 * 9 + 4: 5,
+        7 * 9 + 6: 4,
+        9 * 9 + 0: 4,
+        9 * 9 + 2: 5,
+        9 * 9 + 3: 6,
+        9 * 9 + 4: 5,
+        9 * 9 + 5: 6,
+        9 * 9 + 6: 5,
+    }
+    for index, piece in seeded_pieces.items():
+        predictions[index] = piece
+        probabilities[index, piece] = 0.60
+
+    probabilities[0 * 9 + 3, EMPTY_IDX] = 0.36
+    probabilities[0 * 9 + 4, 7] = 0.03
+    probabilities[0 * 9 + 5, 8] = 0.21
+    probabilities[1 * 9 + 4, 8] = 0.10
+    probabilities[5 * 9 + 7, 3] = 0.25
+    probabilities[6 * 9 + 0, 6] = 0.38
+    probabilities[6 * 9 + 3, 10] = 0.39
+    probabilities[7 * 9 + 4, 5] = 0.46
+    probabilities[9 * 9 + 0, 3] = 0.22
+    probabilities[9 * 9 + 2, 2] = 0.09
+    probabilities[9 * 9 + 3, 1] = 0.10
+    probabilities[9 * 9 + 4, 0] = 0.10
+    probabilities[9 * 9 + 5, 1] = 0.20
+    probabilities[9 * 9 + 6, 2] = 0.14
+
+    corrected, _, corrections = pipeline._apply_dense_midgame_shifted_home_rank_prior(
+        predictions, confidences, probabilities, "red_top"
+    )
+
+    assert corrected[0 * 9 + 3] == EMPTY_IDX
+    assert corrected[0 * 9 + 4] == 7
+    assert corrected[0 * 9 + 5] == 8
+    assert corrected[1 * 9 + 4] == 8
+    assert corrected[5 * 9 + 7] == 3
+    assert corrected[6 * 9 + 0] == 6
+    assert corrected[6 * 9 + 3] == 10
+    assert corrected[7 * 9 + 4] == 5
+    assert corrected[9 * 9 + 0] == 3
+    assert corrected[9 * 9 + 2] == 2
+    assert corrected[9 * 9 + 3] == 1
+    assert corrected[9 * 9 + 4] == 0
+    assert corrected[9 * 9 + 5] == 1
+    assert corrected[9 * 9 + 6] == 2
+    assert corrections
+
+
+def test_dense_midgame_shifted_home_rank_prior_rejects_without_shifted_evidence():
+    pipeline = Pipeline.__new__(Pipeline)
+    predictions = [EMPTY_IDX] * 90
+    confidences = [0.60] * 90
+    probabilities = np.full((90, 15), 0.001, dtype=np.float32)
+    probabilities[:, EMPTY_IDX] = 0.90
+    for index in range(31):
+        predictions[index] = 3
+        probabilities[index, 3] = 0.60
+
+    corrected, corrected_confidences, corrections = (
+        pipeline._apply_dense_midgame_shifted_home_rank_prior(
+            predictions, confidences, probabilities, "red_top"
+        )
+    )
+
+    assert corrected == predictions
+    assert corrected_confidences == confidences
+    assert corrections == []
+
+
+def test_live_qqchess_home_rank_prior_repairs_realtime_client_board():
+    pipeline = Pipeline.__new__(Pipeline)
+    predictions = [EMPTY_IDX] * 90
+    confidences = [0.60] * 90
+    probabilities = np.full((90, 15), 0.001, dtype=np.float32)
+    probabilities[:, EMPTY_IDX] = 0.90
+
+    seeded_pieces = {
+        0 * 9 + 4: 11,
+        0 * 9 + 5: 13,
+        0 * 9 + 6: 9,
+        0 * 9 + 7: 10,
+        1 * 9 + 4: 13,
+        2 * 9 + 2: 11,
+        2 * 9 + 4: 9,
+        2 * 9 + 5: 11,
+        2 * 9 + 8: 11,
+        3 * 9 + 0: 13,
+        3 * 9 + 4: 13,
+        3 * 9 + 6: 13,
+        3 * 9 + 7: 5,
+        3 * 9 + 8: 13,
+        4 * 9 + 1: 11,
+        4 * 9 + 3: 10,
+        5 * 9 + 6: 6,
+        5 * 9 + 8: 6,
+        6 * 9 + 0: 6,
+        6 * 9 + 4: 6,
+        7 * 9 + 2: 4,
+        7 * 9 + 4: 5,
+        7 * 9 + 5: 5,
+        7 * 9 + 6: 4,
+        8 * 9 + 4: 6,
+        9 * 9 + 0: 4,
+        9 * 9 + 3: 5,
+        9 * 9 + 4: 5,
+        9 * 9 + 5: 6,
+        9 * 9 + 6: 5,
+        9 * 9 + 7: 4,
+    }
+    for index, piece in seeded_pieces.items():
+        predictions[index] = piece
+        probabilities[index, piece] = 0.60
+
+    probabilities[0 * 9 + 4, 7] = 0.07
+    probabilities[0 * 9 + 5, 8] = 0.18
+    probabilities[1 * 9 + 4, 8] = 0.15
+    probabilities[2 * 9 + 5, 12] = 0.22
+    probabilities[4 * 9 + 1, 12] = 0.25
+    probabilities[7 * 9 + 4, 2] = 0.10
+    probabilities[8 * 9 + 4, 1] = 0.17
+    probabilities[9 * 9 + 0, 3] = 0.21
+    probabilities[9 * 9 + 4, 0] = 0.10
+    probabilities[9 * 9 + 6, 2] = 0.12
+    probabilities[9 * 9 + 7, 3] = 0.44
+
+    corrected, _, corrections = pipeline._apply_live_qqchess_home_rank_prior(
+        predictions, confidences, probabilities, "red_top"
+    )
+
+    assert corrected[0 * 9 + 4] == 7
+    assert corrected[0 * 9 + 5] == 8
+    assert corrected[1 * 9 + 4] == 8
+    assert corrected[2 * 9 + 5] == 12
+    assert corrected[4 * 9 + 1] == 12
+    assert corrected[7 * 9 + 4] == 2
+    assert corrected[8 * 9 + 4] == 1
+    assert corrected[9 * 9 + 0] == 3
+    assert corrected[9 * 9 + 4] == 0
+    assert corrected[9 * 9 + 6] == 2
+    assert corrected[9 * 9 + 7] == 3
+    assert corrections
+
+
+def test_live_qqchess_home_rank_prior_rejects_without_realtime_evidence():
+    pipeline = Pipeline.__new__(Pipeline)
+    predictions = [EMPTY_IDX] * 90
+    confidences = [0.60] * 90
+    probabilities = np.full((90, 15), 0.001, dtype=np.float32)
+    probabilities[:, EMPTY_IDX] = 0.90
+    for index in range(30):
+        predictions[index] = 3
+        probabilities[index, 3] = 0.60
+
+    corrected, corrected_confidences, corrections = pipeline._apply_live_qqchess_home_rank_prior(
+        predictions, confidences, probabilities, "red_top"
+    )
+
+    assert corrected == predictions
+    assert corrected_confidences == confidences
+    assert corrections == []
+
+
+def test_live_qqchess_sparse_home_rank_prior_repairs_sparse_client_board():
+    pipeline = Pipeline.__new__(Pipeline)
+    predictions = [EMPTY_IDX] * 90
+    confidences = [0.60] * 90
+    probabilities = np.full((90, 15), 0.001, dtype=np.float32)
+    probabilities[:, EMPTY_IDX] = 0.90
+
+    seeded_pieces = {
+        0 * 9 + 1: 10,
+        0 * 9 + 4: 11,
+        0 * 9 + 5: 13,
+        0 * 9 + 6: 9,
+        0 * 9 + 7: 10,
+        1 * 9 + 4: 13,
+        2 * 9 + 2: 11,
+        2 * 9 + 4: 9,
+        3 * 9 + 0: 13,
+        3 * 9 + 1: 12,
+        3 * 9 + 2: 13,
+        3 * 9 + 8: 13,
+        4 * 9 + 4: 4,
+        5 * 9 + 2: 6,
+        5 * 9 + 6: 5,
+        6 * 9 + 0: 6,
+        6 * 9 + 1: 4,
+        6 * 9 + 3: 4,
+        6 * 9 + 4: 4,
+        6 * 9 + 8: 11,
+        7 * 9 + 4: 5,
+        9 * 9 + 2: 5,
+        9 * 9 + 3: 6,
+        9 * 9 + 4: 5,
+        9 * 9 + 5: 6,
+    }
+    for index, piece in seeded_pieces.items():
+        predictions[index] = piece
+        probabilities[index, piece] = 0.60
+
+    probabilities[0 * 9 + 4, 7] = 0.06
+    probabilities[0 * 9 + 5, 8] = 0.15
+    probabilities[1 * 9 + 4, 8] = 0.06
+    probabilities[4 * 9 + 4, 3] = 0.19
+    probabilities[5 * 9 + 6, 2] = 0.08
+    probabilities[6 * 9 + 1, 3] = 0.13
+    probabilities[6 * 9 + 3, 5] = 0.31
+    probabilities[9 * 9 + 2, 2] = 0.11
+    probabilities[9 * 9 + 3, 1] = 0.11
+    probabilities[9 * 9 + 4, 0] = 0.06
+    probabilities[9 * 9 + 5, 1] = 0.18
+
+    corrected, _, corrections = pipeline._apply_live_qqchess_sparse_home_rank_prior(
+        predictions, confidences, probabilities, "red_top"
+    )
+
+    assert corrected[0 * 9 + 4] == 7
+    assert corrected[0 * 9 + 5] == 8
+    assert corrected[1 * 9 + 4] == 8
+    assert corrected[4 * 9 + 4] == 3
+    assert corrected[5 * 9 + 6] == 2
+    assert corrected[6 * 9 + 1] == 3
+    assert corrected[6 * 9 + 3] == 5
+    assert corrected[9 * 9 + 2] == 2
+    assert corrected[9 * 9 + 3] == 1
+    assert corrected[9 * 9 + 4] == 0
+    assert corrected[9 * 9 + 5] == 1
+    assert corrections
+
+
+def test_live_qqchess_sparse_home_rank_prior_rejects_without_sparse_anchors():
+    pipeline = Pipeline.__new__(Pipeline)
+    predictions = [EMPTY_IDX] * 90
+    confidences = [0.60] * 90
+    probabilities = np.full((90, 15), 0.001, dtype=np.float32)
+    probabilities[:, EMPTY_IDX] = 0.90
+    for index in range(25):
+        predictions[index] = 3
+        probabilities[index, 3] = 0.60
+
+    corrected, corrected_confidences, corrections = (
+        pipeline._apply_live_qqchess_sparse_home_rank_prior(
+            predictions, confidences, probabilities, "red_top"
+        )
+    )
+
+    assert corrected == predictions
+    assert corrected_confidences == confidences
+    assert corrections == []
+
+
+def test_live_qqchess_red_bottom_sparse_home_rank_prior_repairs_client_board():
+    pipeline = Pipeline.__new__(Pipeline)
+    predictions = [EMPTY_IDX] * 90
+    confidences = [0.60] * 90
+    probabilities = np.full((90, 15), 0.001, dtype=np.float32)
+    probabilities[:, EMPTY_IDX] = 0.90
+
+    seeded_pieces = {
+        0 * 9 + 0: 5,
+        0 * 9 + 3: 11,
+        0 * 9 + 5: 13,
+        0 * 9 + 6: 9,
+        1 * 9 + 4: 13,
+        2 * 9 + 2: 13,
+        2 * 9 + 4: 9,
+        2 * 9 + 6: 11,
+        3 * 9 + 0: 13,
+        3 * 9 + 6: 13,
+        3 * 9 + 8: 13,
+        4 * 9 + 3: 10,
+        5 * 9 + 2: 13,
+        5 * 9 + 4: 5,
+        5 * 9 + 6: 6,
+        6 * 9 + 0: 6,
+        6 * 9 + 1: 3,
+        6 * 9 + 4: 6,
+        6 * 9 + 8: 6,
+        7 * 9 + 0: 4,
+        7 * 9 + 2: 11,
+        7 * 9 + 4: 5,
+        8 * 9 + 4: 6,
+        9 * 9 + 2: 5,
+        9 * 9 + 4: 5,
+        9 * 9 + 5: 6,
+    }
+    for index, piece in seeded_pieces.items():
+        predictions[index] = piece
+        probabilities[index, piece] = 0.60
+
+    probabilities[0 * 9 + 3, 7] = 0.13
+    probabilities[0 * 9 + 5, 8] = 0.19
+    probabilities[1 * 9 + 4, 8] = 0.14
+    probabilities[2 * 9 + 2, 12] = 0.11
+    probabilities[7 * 9 + 4, 2] = 0.07
+    probabilities[9 * 9 + 2, 2] = 0.06
+    probabilities[9 * 9 + 4, 0] = 0.08
+
+    corrected, _, corrections = pipeline._apply_live_qqchess_red_bottom_sparse_home_rank_prior(
+        predictions, confidences, probabilities, "red_bottom"
+    )
+
+    assert corrected[0 * 9 + 3] == 7
+    assert corrected[0 * 9 + 5] == 8
+    assert corrected[1 * 9 + 4] == 8
+    assert corrected[2 * 9 + 2] == 12
+    assert corrected[7 * 9 + 4] == 2
+    assert corrected[9 * 9 + 2] == 2
+    assert corrected[9 * 9 + 4] == 0
+    assert corrections
+
+
+def test_live_qqchess_red_bottom_sparse_home_rank_prior_rejects_wrong_orientation():
+    pipeline = Pipeline.__new__(Pipeline)
+    predictions = [EMPTY_IDX] * 90
+    confidences = [0.60] * 90
+    probabilities = np.full((90, 15), 0.001, dtype=np.float32)
+    probabilities[:, EMPTY_IDX] = 0.90
+    for index in range(26):
+        predictions[index] = 3
+        probabilities[index, 3] = 0.60
+
+    corrected, corrected_confidences, corrections = (
+        pipeline._apply_live_qqchess_red_bottom_sparse_home_rank_prior(
+            predictions, confidences, probabilities, "red_top"
+        )
+    )
+
+    assert corrected == predictions
+    assert corrected_confidences == confidences
+    assert corrections == []
+
+
 def test_sparse_endgame_identity_prior_restores_missing_red_king_and_horse():
     pipeline = Pipeline.__new__(Pipeline)
     predictions = [EMPTY_IDX] * 90

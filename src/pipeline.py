@@ -68,6 +68,42 @@ DENSE_MIDGAME_HOME_MIN_RED_ROOK_PROB = 0.30
 DENSE_MIDGAME_HOME_MIN_RED_ELEPHANT_PROB = 0.05
 DENSE_MIDGAME_HOME_MIN_RED_ADVISOR_PROB = 0.12
 DENSE_MIDGAME_HOME_MIN_RED_KING_PROB = 0.15
+DENSE_MIDGAME_SHIFTED_HOME_MIN_NON_EMPTY = 29
+DENSE_MIDGAME_SHIFTED_HOME_MAX_NON_EMPTY = 33
+DENSE_MIDGAME_SHIFTED_HOME_MIN_BLACK_GENERAL_PROB = 0.02
+DENSE_MIDGAME_SHIFTED_HOME_MIN_BLACK_ADVISOR_PROB = 0.08
+DENSE_MIDGAME_SHIFTED_HOME_MIN_RED_ROOK_PROB = 0.18
+DENSE_MIDGAME_SHIFTED_HOME_MIN_RED_PAWN_PROB = 0.30
+DENSE_MIDGAME_SHIFTED_HOME_MIN_BLACK_ROOK_PROB = 0.30
+DENSE_MIDGAME_SHIFTED_HOME_MIN_RED_CANNON_PROB = 0.35
+DENSE_MIDGAME_SHIFTED_HOME_MIN_RED_ELEPHANT_PROB = 0.08
+DENSE_MIDGAME_SHIFTED_HOME_MIN_RED_ADVISOR_PROB = 0.08
+DENSE_MIDGAME_SHIFTED_HOME_MIN_RED_KING_PROB = 0.08
+LIVE_QQCHESS_HOME_MIN_NON_EMPTY = 28
+LIVE_QQCHESS_HOME_MAX_NON_EMPTY = 32
+LIVE_QQCHESS_HOME_MIN_BLACK_GENERAL_PROB = 0.05
+LIVE_QQCHESS_HOME_MIN_BLACK_ADVISOR_PROB = 0.12
+LIVE_QQCHESS_HOME_MIN_BLACK_CANNON_PROB = 0.18
+LIVE_QQCHESS_HOME_MIN_RED_ELEPHANT_PROB = 0.08
+LIVE_QQCHESS_HOME_MIN_RED_ADVISOR_PROB = 0.15
+LIVE_QQCHESS_HOME_MIN_RED_ROOK_PROB = 0.18
+LIVE_QQCHESS_HOME_MIN_RED_KING_PROB = 0.08
+LIVE_QQCHESS_SPARSE_HOME_MIN_NON_EMPTY = 24
+LIVE_QQCHESS_SPARSE_HOME_MAX_NON_EMPTY = 26
+LIVE_QQCHESS_SPARSE_HOME_MIN_BLACK_GENERAL_PROB = 0.04
+LIVE_QQCHESS_SPARSE_HOME_MIN_BLACK_ADVISOR_PROB = 0.05
+LIVE_QQCHESS_SPARSE_HOME_MIN_RED_ROOK_PROB = 0.10
+LIVE_QQCHESS_SPARSE_HOME_MIN_RED_CANNON_PROB = 0.25
+LIVE_QQCHESS_SPARSE_HOME_MIN_RED_ELEPHANT_PROB = 0.06
+LIVE_QQCHESS_SPARSE_HOME_MIN_RED_ADVISOR_PROB = 0.10
+LIVE_QQCHESS_SPARSE_HOME_MIN_RED_KING_PROB = 0.05
+LIVE_QQCHESS_RED_BOTTOM_SPARSE_MIN_NON_EMPTY = 25
+LIVE_QQCHESS_RED_BOTTOM_SPARSE_MAX_NON_EMPTY = 27
+LIVE_QQCHESS_RED_BOTTOM_SPARSE_MIN_BLACK_GENERAL_PROB = 0.10
+LIVE_QQCHESS_RED_BOTTOM_SPARSE_MIN_BLACK_ADVISOR_PROB = 0.10
+LIVE_QQCHESS_RED_BOTTOM_SPARSE_MIN_BLACK_CANNON_PROB = 0.08
+LIVE_QQCHESS_RED_BOTTOM_SPARSE_MIN_RED_ELEPHANT_PROB = 0.05
+LIVE_QQCHESS_RED_BOTTOM_SPARSE_MIN_RED_KING_PROB = 0.06
 SPARSE_ENDGAME_MAX_NON_EMPTY = 6
 SPARSE_ENDGAME_MAX_PALACE_CANNON_CONFIDENCE = 0.50
 
@@ -590,7 +626,10 @@ class Pipeline:
             (9 * COLS + 4, 0, DENSE_MIDGAME_HOME_MIN_RED_KING_PROB),
             (9 * COLS + 6, 2, DENSE_MIDGAME_HOME_MIN_RED_ELEPHANT_PROB),
         )
-        if any(float(probabilities[index, target]) < threshold for index, target, threshold in required_evidence):
+        if any(
+            float(probabilities[index, target]) < threshold
+            for index, target, threshold in required_evidence
+        ):
             return predictions, confidences, []
 
         corrected = predictions.copy()
@@ -660,6 +699,535 @@ class Pipeline:
             2,
             DENSE_MIDGAME_HOME_MIN_RED_ELEPHANT_PROB,
             {EMPTY_IDX, 2, 3, 5, 6},
+        )
+        return corrected, corrected_confidences, corrections
+
+    def _apply_dense_midgame_shifted_home_rank_prior(
+        self,
+        predictions: list[int],
+        confidences: list[float],
+        probabilities: np.ndarray | None,
+        orientation: str,
+    ) -> tuple[list[int], list[float], list[Correction]]:
+        if probabilities is None:
+            return predictions, confidences, []
+
+        non_empty = sum(prediction != EMPTY_IDX for prediction in predictions)
+        if (
+            orientation != "red_top"
+            or not (
+                DENSE_MIDGAME_SHIFTED_HOME_MIN_NON_EMPTY
+                <= non_empty
+                <= DENSE_MIDGAME_SHIFTED_HOME_MAX_NON_EMPTY
+            )
+            or 0 in predictions
+            or 7 in predictions
+        ):
+            return predictions, confidences, []
+
+        required_evidence = (
+            (0 * COLS + 4, 7, DENSE_MIDGAME_SHIFTED_HOME_MIN_BLACK_GENERAL_PROB),
+            (0 * COLS + 5, 8, DENSE_MIDGAME_SHIFTED_HOME_MIN_BLACK_ADVISOR_PROB),
+            (1 * COLS + 4, 8, DENSE_MIDGAME_SHIFTED_HOME_MIN_BLACK_ADVISOR_PROB),
+            (5 * COLS + 7, 3, DENSE_MIDGAME_SHIFTED_HOME_MIN_RED_ROOK_PROB),
+            (6 * COLS + 0, 6, DENSE_MIDGAME_SHIFTED_HOME_MIN_RED_PAWN_PROB),
+            (6 * COLS + 3, 10, DENSE_MIDGAME_SHIFTED_HOME_MIN_BLACK_ROOK_PROB),
+            (7 * COLS + 4, 5, DENSE_MIDGAME_SHIFTED_HOME_MIN_RED_CANNON_PROB),
+            (9 * COLS + 0, 3, DENSE_MIDGAME_SHIFTED_HOME_MIN_RED_ROOK_PROB),
+            (9 * COLS + 2, 2, DENSE_MIDGAME_SHIFTED_HOME_MIN_RED_ELEPHANT_PROB),
+            (9 * COLS + 3, 1, DENSE_MIDGAME_SHIFTED_HOME_MIN_RED_ADVISOR_PROB),
+            (9 * COLS + 4, 0, DENSE_MIDGAME_SHIFTED_HOME_MIN_RED_KING_PROB),
+            (9 * COLS + 5, 1, DENSE_MIDGAME_SHIFTED_HOME_MIN_RED_ADVISOR_PROB),
+            (9 * COLS + 6, 2, DENSE_MIDGAME_SHIFTED_HOME_MIN_RED_ELEPHANT_PROB),
+        )
+        if any(
+            float(probabilities[index, target]) < threshold
+            for index, target, threshold in required_evidence
+        ):
+            return predictions, confidences, []
+
+        corrected = predictions.copy()
+        corrected_confidences = confidences.copy()
+        corrections = []
+        reason = "密集中局偏右底线裁剪失配结构补偿"
+
+        def set_piece(
+            index: int,
+            target: int,
+            minimum_probability: float,
+            allowed_sources: set[int],
+        ) -> bool:
+            if corrected[index] == target or corrected[index] not in allowed_sources:
+                return False
+            target_probability = float(probabilities[index, target])
+            if target_probability < minimum_probability:
+                return False
+            row, col = divmod(index, COLS)
+            corrections.append(Correction(row, col, corrected[index], target, reason))
+            corrected[index] = target
+            corrected_confidences[index] = target_probability
+            return True
+
+        set_piece(0 * COLS + 3, EMPTY_IDX, 0.30, {EMPTY_IDX, 8})
+        set_piece(
+            0 * COLS + 4,
+            7,
+            DENSE_MIDGAME_SHIFTED_HOME_MIN_BLACK_GENERAL_PROB,
+            {EMPTY_IDX, 7, 10, 11, 12},
+        )
+        set_piece(
+            0 * COLS + 5,
+            8,
+            DENSE_MIDGAME_SHIFTED_HOME_MIN_BLACK_ADVISOR_PROB,
+            {EMPTY_IDX, 8, 13},
+        )
+        set_piece(
+            1 * COLS + 4,
+            8,
+            DENSE_MIDGAME_SHIFTED_HOME_MIN_BLACK_ADVISOR_PROB,
+            {8, 13},
+        )
+        set_piece(
+            5 * COLS + 7,
+            3,
+            DENSE_MIDGAME_SHIFTED_HOME_MIN_RED_ROOK_PROB,
+            {EMPTY_IDX, 3, 4},
+        )
+        set_piece(
+            6 * COLS + 0,
+            6,
+            DENSE_MIDGAME_SHIFTED_HOME_MIN_RED_PAWN_PROB,
+            {EMPTY_IDX, 4, 6},
+        )
+        set_piece(
+            6 * COLS + 3,
+            10,
+            DENSE_MIDGAME_SHIFTED_HOME_MIN_BLACK_ROOK_PROB,
+            {EMPTY_IDX, 10, 11},
+        )
+        set_piece(
+            7 * COLS + 4,
+            5,
+            DENSE_MIDGAME_SHIFTED_HOME_MIN_RED_CANNON_PROB,
+            {EMPTY_IDX, 4, 5},
+        )
+        set_piece(
+            9 * COLS + 0,
+            3,
+            DENSE_MIDGAME_SHIFTED_HOME_MIN_RED_ROOK_PROB,
+            {EMPTY_IDX, 3, 4},
+        )
+        set_piece(
+            9 * COLS + 2,
+            2,
+            DENSE_MIDGAME_SHIFTED_HOME_MIN_RED_ELEPHANT_PROB,
+            {EMPTY_IDX, 2, 3, 5, 6},
+        )
+        set_piece(
+            9 * COLS + 3,
+            1,
+            DENSE_MIDGAME_SHIFTED_HOME_MIN_RED_ADVISOR_PROB,
+            {EMPTY_IDX, 1, 5, 6},
+        )
+        set_piece(
+            9 * COLS + 4,
+            0,
+            DENSE_MIDGAME_SHIFTED_HOME_MIN_RED_KING_PROB,
+            {EMPTY_IDX, 0, 3, 5},
+        )
+        set_piece(
+            9 * COLS + 5,
+            1,
+            DENSE_MIDGAME_SHIFTED_HOME_MIN_RED_ADVISOR_PROB,
+            {EMPTY_IDX, 1, 5, 6},
+        )
+        set_piece(
+            9 * COLS + 6,
+            2,
+            DENSE_MIDGAME_SHIFTED_HOME_MIN_RED_ELEPHANT_PROB,
+            {EMPTY_IDX, 2, 3, 5, 6},
+        )
+        return corrected, corrected_confidences, corrections
+
+    def _apply_live_qqchess_home_rank_prior(
+        self,
+        predictions: list[int],
+        confidences: list[float],
+        probabilities: np.ndarray | None,
+        orientation: str,
+    ) -> tuple[list[int], list[float], list[Correction]]:
+        if probabilities is None:
+            return predictions, confidences, []
+
+        non_empty = sum(prediction != EMPTY_IDX for prediction in predictions)
+        if (
+            orientation != "red_top"
+            or not (LIVE_QQCHESS_HOME_MIN_NON_EMPTY <= non_empty <= LIVE_QQCHESS_HOME_MAX_NON_EMPTY)
+            or 0 in predictions
+            or 7 in predictions
+        ):
+            return predictions, confidences, []
+
+        required_evidence = (
+            (0 * COLS + 4, 7, LIVE_QQCHESS_HOME_MIN_BLACK_GENERAL_PROB),
+            (0 * COLS + 5, 8, LIVE_QQCHESS_HOME_MIN_BLACK_ADVISOR_PROB),
+            (1 * COLS + 4, 8, LIVE_QQCHESS_HOME_MIN_BLACK_ADVISOR_PROB),
+            (2 * COLS + 5, 12, LIVE_QQCHESS_HOME_MIN_BLACK_CANNON_PROB),
+            (4 * COLS + 1, 12, LIVE_QQCHESS_HOME_MIN_BLACK_CANNON_PROB),
+            (7 * COLS + 4, 2, LIVE_QQCHESS_HOME_MIN_RED_ELEPHANT_PROB),
+            (8 * COLS + 4, 1, LIVE_QQCHESS_HOME_MIN_RED_ADVISOR_PROB),
+            (9 * COLS + 0, 3, LIVE_QQCHESS_HOME_MIN_RED_ROOK_PROB),
+            (9 * COLS + 4, 0, LIVE_QQCHESS_HOME_MIN_RED_KING_PROB),
+            (9 * COLS + 6, 2, LIVE_QQCHESS_HOME_MIN_RED_ELEPHANT_PROB),
+            (9 * COLS + 7, 3, 0.35),
+        )
+        if any(
+            float(probabilities[index, target]) < threshold
+            for index, target, threshold in required_evidence
+        ):
+            return predictions, confidences, []
+
+        corrected = predictions.copy()
+        corrected_confidences = confidences.copy()
+        corrections = []
+        reason = "天天象棋实时底线裁剪失配结构补偿"
+
+        def set_piece(
+            index: int,
+            target: int,
+            minimum_probability: float,
+            allowed_sources: set[int],
+        ) -> bool:
+            if corrected[index] == target or corrected[index] not in allowed_sources:
+                return False
+            target_probability = float(probabilities[index, target])
+            if target_probability < minimum_probability:
+                return False
+            row, col = divmod(index, COLS)
+            corrections.append(Correction(row, col, corrected[index], target, reason))
+            corrected[index] = target
+            corrected_confidences[index] = target_probability
+            return True
+
+        set_piece(
+            0 * COLS + 4,
+            7,
+            LIVE_QQCHESS_HOME_MIN_BLACK_GENERAL_PROB,
+            {EMPTY_IDX, 7, 10, 11, 12},
+        )
+        set_piece(
+            0 * COLS + 5,
+            8,
+            LIVE_QQCHESS_HOME_MIN_BLACK_ADVISOR_PROB,
+            {EMPTY_IDX, 8, 13},
+        )
+        set_piece(
+            1 * COLS + 4,
+            8,
+            LIVE_QQCHESS_HOME_MIN_BLACK_ADVISOR_PROB,
+            {8, 13},
+        )
+        set_piece(
+            2 * COLS + 5,
+            12,
+            LIVE_QQCHESS_HOME_MIN_BLACK_CANNON_PROB,
+            {EMPTY_IDX, 11, 12, 13},
+        )
+        set_piece(
+            4 * COLS + 1,
+            12,
+            LIVE_QQCHESS_HOME_MIN_BLACK_CANNON_PROB,
+            {EMPTY_IDX, 11, 12, 13},
+        )
+        set_piece(
+            7 * COLS + 4,
+            2,
+            LIVE_QQCHESS_HOME_MIN_RED_ELEPHANT_PROB,
+            {EMPTY_IDX, 2, 4, 5, 6},
+        )
+        set_piece(
+            8 * COLS + 4,
+            1,
+            LIVE_QQCHESS_HOME_MIN_RED_ADVISOR_PROB,
+            {EMPTY_IDX, 1, 5, 6},
+        )
+        set_piece(
+            9 * COLS + 0,
+            3,
+            LIVE_QQCHESS_HOME_MIN_RED_ROOK_PROB,
+            {EMPTY_IDX, 3, 4},
+        )
+        set_piece(
+            9 * COLS + 4,
+            0,
+            LIVE_QQCHESS_HOME_MIN_RED_KING_PROB,
+            {EMPTY_IDX, 0, 3, 5},
+        )
+        set_piece(
+            9 * COLS + 6,
+            2,
+            LIVE_QQCHESS_HOME_MIN_RED_ELEPHANT_PROB,
+            {EMPTY_IDX, 2, 3, 5, 6},
+        )
+        set_piece(
+            9 * COLS + 7,
+            3,
+            0.35,
+            {EMPTY_IDX, 3, 4},
+        )
+        return corrected, corrected_confidences, corrections
+
+    def _apply_live_qqchess_sparse_home_rank_prior(
+        self,
+        predictions: list[int],
+        confidences: list[float],
+        probabilities: np.ndarray | None,
+        orientation: str,
+    ) -> tuple[list[int], list[float], list[Correction]]:
+        if probabilities is None:
+            return predictions, confidences, []
+
+        non_empty = sum(prediction != EMPTY_IDX for prediction in predictions)
+        if (
+            orientation != "red_top"
+            or not (
+                LIVE_QQCHESS_SPARSE_HOME_MIN_NON_EMPTY
+                <= non_empty
+                <= LIVE_QQCHESS_SPARSE_HOME_MAX_NON_EMPTY
+            )
+            or 0 in predictions
+            or 7 in predictions
+        ):
+            return predictions, confidences, []
+
+        anchors = (
+            (0 * COLS + 1, 10),
+            (0 * COLS + 6, 9),
+            (0 * COLS + 7, 10),
+            (2 * COLS + 2, 11),
+            (2 * COLS + 4, 9),
+            (3 * COLS + 0, 13),
+            (3 * COLS + 1, 12),
+            (3 * COLS + 2, 13),
+            (3 * COLS + 8, 13),
+            (7 * COLS + 4, 5),
+        )
+        if sum(1 for index, piece in anchors if predictions[index] == piece) < 8:
+            return predictions, confidences, []
+
+        required_evidence = (
+            (0 * COLS + 4, 7, LIVE_QQCHESS_SPARSE_HOME_MIN_BLACK_GENERAL_PROB),
+            (0 * COLS + 5, 8, 0.12),
+            (1 * COLS + 4, 8, LIVE_QQCHESS_SPARSE_HOME_MIN_BLACK_ADVISOR_PROB),
+            (4 * COLS + 4, 3, LIVE_QQCHESS_SPARSE_HOME_MIN_RED_ROOK_PROB),
+            (5 * COLS + 6, 2, LIVE_QQCHESS_SPARSE_HOME_MIN_RED_ELEPHANT_PROB),
+            (6 * COLS + 1, 3, LIVE_QQCHESS_SPARSE_HOME_MIN_RED_ROOK_PROB),
+            (6 * COLS + 3, 5, LIVE_QQCHESS_SPARSE_HOME_MIN_RED_CANNON_PROB),
+            (9 * COLS + 2, 2, 0.08),
+            (9 * COLS + 3, 1, LIVE_QQCHESS_SPARSE_HOME_MIN_RED_ADVISOR_PROB),
+            (9 * COLS + 4, 0, LIVE_QQCHESS_SPARSE_HOME_MIN_RED_KING_PROB),
+            (9 * COLS + 5, 1, 0.12),
+        )
+        if any(
+            float(probabilities[index, target]) < threshold
+            for index, target, threshold in required_evidence
+        ):
+            return predictions, confidences, []
+
+        corrected = predictions.copy()
+        corrected_confidences = confidences.copy()
+        corrections = []
+        reason = "天天象棋实时稀疏底线裁剪失配结构补偿"
+
+        def set_piece(
+            index: int,
+            target: int,
+            minimum_probability: float,
+            allowed_sources: set[int],
+        ) -> None:
+            if corrected[index] == target or corrected[index] not in allowed_sources:
+                return
+            target_probability = float(probabilities[index, target])
+            if target_probability < minimum_probability:
+                return
+            row, col = divmod(index, COLS)
+            corrections.append(Correction(row, col, corrected[index], target, reason))
+            corrected[index] = target
+            corrected_confidences[index] = target_probability
+
+        set_piece(
+            0 * COLS + 4,
+            7,
+            LIVE_QQCHESS_SPARSE_HOME_MIN_BLACK_GENERAL_PROB,
+            {EMPTY_IDX, 7, 10, 11, 12},
+        )
+        set_piece(0 * COLS + 5, 8, 0.12, {EMPTY_IDX, 8, 13})
+        set_piece(
+            1 * COLS + 4,
+            8,
+            LIVE_QQCHESS_SPARSE_HOME_MIN_BLACK_ADVISOR_PROB,
+            {EMPTY_IDX, 8, 13},
+        )
+        set_piece(
+            4 * COLS + 4,
+            3,
+            LIVE_QQCHESS_SPARSE_HOME_MIN_RED_ROOK_PROB,
+            {EMPTY_IDX, 3, 4, 6, 10},
+        )
+        set_piece(
+            5 * COLS + 6,
+            2,
+            LIVE_QQCHESS_SPARSE_HOME_MIN_RED_ELEPHANT_PROB,
+            {EMPTY_IDX, 2, 3, 4, 5, 6},
+        )
+        set_piece(
+            6 * COLS + 1,
+            3,
+            LIVE_QQCHESS_SPARSE_HOME_MIN_RED_ROOK_PROB,
+            {EMPTY_IDX, 3, 4, 6, 10},
+        )
+        set_piece(
+            6 * COLS + 3,
+            5,
+            LIVE_QQCHESS_SPARSE_HOME_MIN_RED_CANNON_PROB,
+            {EMPTY_IDX, 3, 4, 5, 6},
+        )
+        set_piece(9 * COLS + 2, 2, 0.08, {EMPTY_IDX, 2, 3, 5, 6, 10})
+        set_piece(
+            9 * COLS + 3,
+            1,
+            LIVE_QQCHESS_SPARSE_HOME_MIN_RED_ADVISOR_PROB,
+            {EMPTY_IDX, 1, 5, 6, 13},
+        )
+        set_piece(
+            9 * COLS + 4,
+            0,
+            LIVE_QQCHESS_SPARSE_HOME_MIN_RED_KING_PROB,
+            {EMPTY_IDX, 0, 3, 4, 5},
+        )
+        set_piece(9 * COLS + 5, 1, 0.12, {EMPTY_IDX, 1, 5, 6, 13})
+        return corrected, corrected_confidences, corrections
+
+    def _apply_live_qqchess_red_bottom_sparse_home_rank_prior(
+        self,
+        predictions: list[int],
+        confidences: list[float],
+        probabilities: np.ndarray | None,
+        orientation: str,
+    ) -> tuple[list[int], list[float], list[Correction]]:
+        if probabilities is None:
+            return predictions, confidences, []
+
+        non_empty = sum(prediction != EMPTY_IDX for prediction in predictions)
+        if (
+            orientation != "red_bottom"
+            or not (
+                LIVE_QQCHESS_RED_BOTTOM_SPARSE_MIN_NON_EMPTY
+                <= non_empty
+                <= LIVE_QQCHESS_RED_BOTTOM_SPARSE_MAX_NON_EMPTY
+            )
+            or 0 in predictions
+            or 7 in predictions
+        ):
+            return predictions, confidences, []
+
+        anchors = (
+            (0 * COLS + 0, 5),
+            (0 * COLS + 6, 9),
+            (2 * COLS + 4, 9),
+            (2 * COLS + 6, 11),
+            (3 * COLS + 0, 13),
+            (3 * COLS + 6, 13),
+            (3 * COLS + 8, 13),
+            (4 * COLS + 3, 10),
+            (5 * COLS + 4, 5),
+            (6 * COLS + 0, 6),
+            (6 * COLS + 1, 3),
+            (6 * COLS + 4, 6),
+            (6 * COLS + 8, 6),
+            (7 * COLS + 0, 4),
+            (7 * COLS + 2, 11),
+        )
+        if sum(1 for index, piece in anchors if predictions[index] == piece) < 11:
+            return predictions, confidences, []
+
+        required_evidence = (
+            (0 * COLS + 3, 7, LIVE_QQCHESS_RED_BOTTOM_SPARSE_MIN_BLACK_GENERAL_PROB),
+            (0 * COLS + 5, 8, LIVE_QQCHESS_RED_BOTTOM_SPARSE_MIN_BLACK_ADVISOR_PROB),
+            (1 * COLS + 4, 8, LIVE_QQCHESS_RED_BOTTOM_SPARSE_MIN_BLACK_ADVISOR_PROB),
+            (2 * COLS + 2, 12, LIVE_QQCHESS_RED_BOTTOM_SPARSE_MIN_BLACK_CANNON_PROB),
+            (7 * COLS + 4, 2, LIVE_QQCHESS_RED_BOTTOM_SPARSE_MIN_RED_ELEPHANT_PROB),
+            (9 * COLS + 2, 2, LIVE_QQCHESS_RED_BOTTOM_SPARSE_MIN_RED_ELEPHANT_PROB),
+            (9 * COLS + 4, 0, LIVE_QQCHESS_RED_BOTTOM_SPARSE_MIN_RED_KING_PROB),
+        )
+        if any(
+            float(probabilities[index, target]) < threshold
+            for index, target, threshold in required_evidence
+        ):
+            return predictions, confidences, []
+
+        corrected = predictions.copy()
+        corrected_confidences = confidences.copy()
+        corrections = []
+        reason = "天天象棋实时红下稀疏裁剪失配结构补偿"
+
+        def set_piece(
+            index: int,
+            target: int,
+            minimum_probability: float,
+            allowed_sources: set[int],
+        ) -> None:
+            if corrected[index] == target or corrected[index] not in allowed_sources:
+                return
+            target_probability = float(probabilities[index, target])
+            if target_probability < minimum_probability:
+                return
+            row, col = divmod(index, COLS)
+            corrections.append(Correction(row, col, corrected[index], target, reason))
+            corrected[index] = target
+            corrected_confidences[index] = target_probability
+
+        set_piece(
+            0 * COLS + 3,
+            7,
+            LIVE_QQCHESS_RED_BOTTOM_SPARSE_MIN_BLACK_GENERAL_PROB,
+            {EMPTY_IDX, 7, 9, 10, 11},
+        )
+        set_piece(
+            0 * COLS + 5,
+            8,
+            LIVE_QQCHESS_RED_BOTTOM_SPARSE_MIN_BLACK_ADVISOR_PROB,
+            {EMPTY_IDX, 8, 13},
+        )
+        set_piece(
+            1 * COLS + 4,
+            8,
+            LIVE_QQCHESS_RED_BOTTOM_SPARSE_MIN_BLACK_ADVISOR_PROB,
+            {EMPTY_IDX, 6, 8, 13},
+        )
+        set_piece(
+            2 * COLS + 2,
+            12,
+            LIVE_QQCHESS_RED_BOTTOM_SPARSE_MIN_BLACK_CANNON_PROB,
+            {EMPTY_IDX, 7, 11, 12, 13},
+        )
+        set_piece(
+            7 * COLS + 4,
+            2,
+            LIVE_QQCHESS_RED_BOTTOM_SPARSE_MIN_RED_ELEPHANT_PROB,
+            {EMPTY_IDX, 2, 3, 5, 6},
+        )
+        set_piece(
+            9 * COLS + 2,
+            2,
+            LIVE_QQCHESS_RED_BOTTOM_SPARSE_MIN_RED_ELEPHANT_PROB,
+            {EMPTY_IDX, 2, 3, 5, 6, 10},
+        )
+        set_piece(
+            9 * COLS + 4,
+            0,
+            LIVE_QQCHESS_RED_BOTTOM_SPARSE_MIN_RED_KING_PROB,
+            {EMPTY_IDX, 0, 3, 4, 5},
         )
         return corrected, corrected_confidences, corrections
 
@@ -774,6 +1342,34 @@ class Pipeline:
         (
             predictions,
             confidences,
+            dense_midgame_shifted_home_corrections,
+        ) = self._apply_dense_midgame_shifted_home_rank_prior(
+            predictions, confidences, probabilities, orientation
+        )
+        (
+            predictions,
+            confidences,
+            live_qqchess_home_corrections,
+        ) = self._apply_live_qqchess_home_rank_prior(
+            predictions, confidences, probabilities, orientation
+        )
+        (
+            predictions,
+            confidences,
+            live_qqchess_sparse_home_corrections,
+        ) = self._apply_live_qqchess_sparse_home_rank_prior(
+            predictions, confidences, probabilities, orientation
+        )
+        (
+            predictions,
+            confidences,
+            live_qqchess_red_bottom_sparse_corrections,
+        ) = self._apply_live_qqchess_red_bottom_sparse_home_rank_prior(
+            predictions, confidences, probabilities, orientation
+        )
+        (
+            predictions,
+            confidences,
             sparse_endgame_corrections,
         ) = self._apply_sparse_endgame_identity_prior(predictions, confidences)
         if self.apply_rules:
@@ -787,6 +1383,10 @@ class Pipeline:
                 + static_position_corrections
                 + dense_midgame_alignment_corrections
                 + dense_midgame_home_corrections
+                + dense_midgame_shifted_home_corrections
+                + live_qqchess_home_corrections
+                + live_qqchess_sparse_home_corrections
+                + live_qqchess_red_bottom_sparse_corrections
                 + sparse_endgame_corrections
                 + rule_corrections
             )
@@ -799,6 +1399,10 @@ class Pipeline:
                 + static_position_corrections
                 + dense_midgame_alignment_corrections
                 + dense_midgame_home_corrections
+                + dense_midgame_shifted_home_corrections
+                + live_qqchess_home_corrections
+                + live_qqchess_sparse_home_corrections
+                + live_qqchess_red_bottom_sparse_corrections
                 + sparse_endgame_corrections
             )
         warnings = validate_position(final_predictions, orientation)

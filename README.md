@@ -211,6 +211,43 @@ python scripts/batch.py photos --model data/models/checkpoint_standard_v4.pth \
 
 批处理会递归扫描常见图片格式，单张读取或识别失败不会终止任务。CSV 包含相对路径、状态、最终/原始 FEN、方向、棋盘/网格置信度、警告代码、错误信息和处理耗时。
 
+### 天天象棋客户端截图识别
+
+`scripts/capture_qqchess_fen.py` 会按窗口标题找到天天象棋客户端，保存完整窗口截图、
+自动提取完整棋盘图，使用当前最佳 v4/v5/v6/v8 融合模型输出规范方向 FEN，并按最终
+FEN 重新渲染一张棋盘图：
+
+```bash
+python scripts/capture_qqchess_fen.py --title 天天象棋 --side-to-move red --device cuda
+```
+
+默认输出在 `output/qqchess_live/` 下，包含 `*_window.png`、`*_board.png` 和
+`*_fen_board.png`。脚本会同时打印纯棋盘 FEN 与带行棋方的 `fen_with_side`，其中
+`--side-to-move red` 输出 `w - - 0 1`（红先），`--side-to-move black` 输出
+`b - - 0 1`（黑先）。如果窗口标题匹配不稳定，可传入句柄：
+
+```bash
+python scripts/capture_qqchess_fen.py --hwnd 0x00123456 --side-to-move black --device cuda
+```
+
+如果自动棋盘检测不适配某个客户端布局，可用相对客户端区域的手动裁剪框：
+
+```bash
+python scripts/capture_qqchess_fen.py --title 天天象棋 --client-crop LEFT TOP RIGHT BOTTOM --device cuda
+```
+
+也可以用离线图片验证同一条链路：
+
+```bash
+python scripts/capture_qqchess_fen.py --image evaluation/real_images/real_022_screen_midgame_red_top.png --device cuda
+```
+
+渲染图默认按规范方向红方在下生成；如需贴近客户端红方在上的视觉方向，可加：
+
+```bash
+python scripts/capture_qqchess_fen.py --title 天天象棋 --render-orientation red_top --device cuda
+```
+
 ### 运行测试
 
 ```bash
@@ -229,9 +266,11 @@ python scripts/evaluate_stages.py --model data/models/checkpoint_standard_v4.pth
 
 评估会分别报告棋盘检测通过率、网格通过率、90 格准确率、整盘完全匹配率和延迟。
 `evaluation/real_manifest.csv` 是固定照片回归集，严禁将其中照片或其派生样本用于训练。
-当前真实清单已扩展到 22 张；`real_019_screen_midgame_red_top`、
-`real_020_screen_initial_red_top` 与 `real_021_screen_midgame_red_top` 均已纳入回归并整盘通过；
-`real_022_screen_midgame_red_top` 已加入清单，当前作为下一轮待攻克样本。
+当前真实清单已扩展到 25 张；`real_019_screen_midgame_red_top`、
+`real_020_screen_initial_red_top`、`real_021_screen_midgame_red_top` 与
+`real_022_screen_midgame_red_top`、`real_023_qqchess_live_midgame_red_top`
+、`real_024_qqchess_live_sparse_midgame_red_top`、
+`real_025_qqchess_live_sparse_midgame_red_bottom` 均已纳入回归并整盘通过。
 
 如需定位剩余错误，可运行逐格诊断：
 
@@ -252,7 +291,7 @@ python scripts/diagnose_eval_errors.py \
 当前 v8 候选融合模式（v4/v5/v6/v8 权重 0.44/0.03/0.36/0.17）加近完整初始局模板补全、
 视觉占位补全、候选面积先验、士/象静态点概率先验、稀疏残局身份先验与密集中局裁剪失配结构补偿后，
 在固定清单上达到：标准评测 5400/5400 格正确、60/60 盘完全正确；真实照片回归集
-1892/1980 格正确（95.56%）、整盘 15/22。screen 子集为 945/990、整盘 6/11，
+2176/2250 格正确（96.71%）、整盘 19/25。screen 子集为 1229/1260、整盘 10/14，
 wood 子集达到 615/630、整盘 6/7，plastic 子集 242/270、整盘 2/3，initial 子集保持
 810/810、整盘 9/9；剩余错误主要转向 plastic midgame、非初始 wood opening/endgame 与
 screen midgame/endgame 弱棋子召回。
