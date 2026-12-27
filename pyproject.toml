@@ -13,9 +13,11 @@ dependencies = [
   "Pillow>=10,<12",
   "torch>=2.0",
   "torchvision>=0.15",
+  "tqdm>=4.65",
 ]
 
 [project.optional-dependencies]
+onnx = ["onnxruntime>=1.18,<2"]
 dev = ["pytest>=8", "ruff>=0.6"]
 
 [tool.setuptools.packages.find]

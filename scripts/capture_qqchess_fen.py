@@ -14,6 +14,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from scripts.generate_board import render_board  # noqa: E402
+from scripts.inference_args import add_prior_level
 from src.pipeline import Pipeline  # noqa: E402
 from src.preprocess.board_detector import detect_board  # noqa: E402
 from src.preprocess.perspective import WARP_PAD, warp_board  # noqa: E402
@@ -286,6 +287,7 @@ def main():
         default="red",
         help="输出 FEN 的行棋方标识：red=红先(w)，black=黑先(b)",
     )
+    add_prior_level(parser)
     args = parser.parse_args()
 
     out_dir = Path(args.out_dir)
@@ -327,6 +329,7 @@ def main():
         device=args.device,
         backbone=args.backbone,
         model_weights=model_weights,
+        prior_level=args.prior_level,
         min_board_confidence=args.min_board_confidence,
     )
     analysis = pipeline.analyze(
@@ -351,6 +354,7 @@ def main():
     print(f"rendered_board={render_out}")
     print(f"inference_image={'board_image' if args.client_crop else 'full_image'}")
     print(f"fen={analysis.fen}")
+    print(f"prior_level={args.prior_level}")
     print(f"side_to_move={SIDE_TO_LABEL[args.side_to_move]}")
     print(f"fen_with_side={extended_fen}")
     print(f"raw_fen={analysis.raw_fen}")

@@ -10,9 +10,11 @@ build/
 venv/
 .env
 *.pth
+data/models/theone1006/
 .DS_Store
 Thumbs.db
 .vscode/
+/.workbuddy/memory/
 .pytest_cache/
 .ruff_cache/
 debug/

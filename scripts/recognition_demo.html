@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>棋盘图识别 · cchlink</title>
+<style>
+  * {box-sizing:border-box}
+  body {margin:0;background:#f6f4ee;color:#2c3027;font-family:"Source Sans 3","Microsoft YaHei",sans-serif}
+  main {max-width:1080px;margin:auto;padding:32px 24px 56px}
+  header {border-bottom:1px solid #bcbcad;padding-bottom:20px;margin-bottom:22px}
+  h1 {font:600 clamp(32px,5vw,52px)/1.2 "STSong","SimSun",serif;margin:0 0 10px}
+  p {margin:0;color:#555d51} h2 {font-size:17px;margin:0 0 12px}
+  button,input,textarea {font:inherit}
+  button {cursor:pointer;background:#fffdf7;border:1px solid #b6b9aa;color:inherit;border-radius:6px;padding:8px 14px}
+  button:hover {background:#e8ebdf} button:disabled {cursor:wait;opacity:.55}
+  #choose {background:#314d3a;color:white;border-color:#314d3a}
+  nav {display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:20px}
+  nav span {color:#62685b;font-size:14px;margin-left:6px}
+  .pair {display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  figure {margin:0;background:#fffdf8;border:1px solid #cfcec0;border-radius:8px;overflow:hidden}
+  figcaption {padding:12px 16px;border-bottom:1px solid #deded3;font-weight:600}
+  .frame {height:clamp(240px,39vw,410px);display:grid;grid-template:minmax(0,1fr) / minmax(0,1fr);place-items:center;background:#edede3}
+  .frame img {max-height:100%;max-width:100%;height:100%;width:100%;object-fit:contain}
+  .frame span {color:#717568;font-size:14px}
+  [hidden] {display:none!important}
+  #status {white-space:pre-line;min-height:24px;margin:14px 0;color:#435540}
+  .fen {background:white;padding:16px;border-radius:8px;border:1px solid #cfcec0}
+  .fen label {font-weight:600} .fen button {float:right;font-size:13px;padding:4px 12px}
+  textarea {width:100%;border:none;background:#f5f5ee;border-radius:4px;margin-top:10px;padding:10px;font-family:"IBM Plex Mono",monospace;resize:vertical}
+  details {margin-top:18px} summary {cursor:pointer;font-weight:600;margin-bottom:12px}
+  details img {width:100%;height:300px;object-fit:contain}
+  @media(max-width:640px){main{padding:20px 12px}.pair{gap:8px}.frame{height:205px}figcaption{padding:8px;font-size:14px}}
+</style>
+<main>
+  <header><h1>棋盘图识别</h1><p>上传棋盘照片或粘贴截图，识别棋子并生成布局 FEN。</p></header>
+  <nav aria-label="选择棋盘图片">
+    <label for="backend">识别模型</label>
+    <select id="backend"><option value="cchlink">cchlink · 四模型</option><option value="theone">TheOne1006 · 整盘 ONNX</option></select>
+    <button id="choose">选择图片</button><input hidden id="file" type="file" accept="image/*">
+    <span>试用示例</span>
+    <button data-sample="0">木盘开局</button><button data-sample="1">截图中局</button><button data-sample="2">截图残局</button>
+  </nav>
+  <div class="pair">
+    <figure><figcaption>输入原图</figcaption><div class="frame"><span>选择图片或按 Ctrl / ⌘ + V</span><img id="preview" alt="输入的棋盘原图" hidden></div></figure>
+    <figure><figcaption>识别局面</figcaption><div class="frame"><span>等待识别</span><img id="layout" alt="由识别结果重绘的棋盘" hidden></div></figure>
+  </div>
+  <p id="status" role="status"></p>
+  <section id="comparison" hidden>
+    <button id="compare">用另一模型对照</button>
+    <details id="diff" hidden><summary id="diffSummary"></summary><p id="diffList"></p></details>
+  </section>
+  <section class="fen"><label for="fen">棋盘布局 FEN</label><button id="copy" disabled>复制</button><textarea id="fen" readonly rows="2"></textarea></section>
+  <details hidden id="steps"><summary>查看定位与透视校正</summary><div class="pair">
+    <figure><figcaption>原图定位</figcaption><img id="original" alt="原图上的棋盘边界"></figure>
+    <figure><figcaption>校正棋盘</figcaption><img id="rectified" alt="透视校正后的棋盘"></figure>
+  </div></details>
+</main>
+<script>
+  const el = id => document.getElementById(id);
+  let busy = false;
+  let previewURL;
+  let lastFile;
+  const cache = new Map();
+  if (location.hash === '#theone') el('backend').value = 'theone';
+  const names = {K:'红帅',A:'红仕',B:'红相',N:'红马',R:'红车',C:'红炮',P:'红兵',
+                 k:'黑将',a:'黑士',b:'黑象',n:'黑马',r:'黑车',c:'黑炮',p:'黑卒','.':'空',x:'未知'};
+  el('compare').onclick = () => {
+    el('backend').value = el('backend').value === 'theone' ? 'cchlink' : 'theone';
+    recognize(() => lastFile);
+  };
+  function showComparison() {
+    el('comparison').hidden = false;
+    const both = cache.has('theone') && cache.has('cchlink');
+    el('diff').hidden = !both;
+    if (!both) return;
+    const changes = [];
+    const a = cache.get('theone').symbols;
+    const b = cache.get('cchlink').symbols;
+    for (let i=0; i<90; i++) {
+      if (a[i] !== b[i]) {
+        const coordinate = 'abcdefghi'[i%9] + (9-Math.floor(i/9));
+        changes.push(coordinate + '：' + names[a[i]] + ' / ' + names[b[i]]);
+      }
+    }
+    el('diffSummary').textContent = changes.length ? '查看 ' + changes.length + ' 个分歧位置' : '两个模型的 90 个交点一致';
+    el('diffList').textContent = changes.length ? '红方在下，按 ONNX / cchlink 顺序显示。' + changes.join('，') : '';
+  }
+  el('backend').onchange = () => { if (lastFile) recognize(() => lastFile); };
+  async function recognize(source) {
+    if (busy) return;
+    busy = true;
+    el('backend').disabled = true;
+    const buttons = document.querySelectorAll('nav button');
+    buttons.forEach(button => button.disabled = true);
+    el('fen').value = '';
+    el('copy').disabled = true;
+    el('copy').textContent = '复制';
+    el('steps').hidden = true;
+    el('comparison').hidden = true;
+    for (const id of ['preview','layout']) {
+      el(id).hidden = true;
+      el(id).previousElementSibling.hidden = false;
+    }
+    el('status').textContent = '正在识别…';
+    try {
+      const file = await source();
+      if (file !== lastFile) {
+        cache.clear();
+        el('diff').open = false;
+      }
+      lastFile = file;
+      if (file.size > 20 * 1024 ** 2) throw new Error('请选择 20 MB 以内的图片');
+      if (previewURL) URL.revokeObjectURL(previewURL);
+      previewURL = URL.createObjectURL(file);
+      el('preview').src = previewURL;
+      el('preview').hidden = false;
+      el('preview').previousElementSibling.hidden = true;
+      const backend = el('backend').value;
+      let result = cache.get(backend);
+      if (!result) {
+        const response = await fetch('/recognize', {
+          method:'POST', headers:{'X-Backend':backend}, body:file
+        });
+        result = await response.json();
+        if (!response.ok) throw new Error(result.error || '识别失败');
+        cache.set(backend, result);
+      }
+      for (const id of ['original','rectified','layout']) el(id).src = result[id];
+      el('layout').hidden = false;
+      el('layout').previousElementSibling.hidden = true;
+      el('fen').value = result.fen;
+      el('steps').hidden = false;
+      el('copy').disabled = !result.fen;
+      el('status').textContent = result.status;
+      showComparison();
+    } catch (error) {
+      el('status').textContent = '识别失败：' + error.message;
+    } finally {
+      busy = false;
+      el('backend').disabled = false;
+      buttons.forEach(button => button.disabled = false);
+    }
+  }
+  el('choose').onclick = () => el('file').click();
+  el('file').onchange = event => {
+    const file = event.target.files[0];
+    if (file) recognize(() => file);
+    event.target.value = '';
+  };
+  document.onpaste = event => {
+    const file = Array.from(event.clipboardData.files).find(item => item.type.startsWith('image/'));
+    if (file) {event.preventDefault(); recognize(() => file);}
+  };
+  document.querySelectorAll('[data-sample]').forEach(button => {
+    button.onclick = () => recognize(async () => {
+      const response = await fetch('/sample/' + button.dataset.sample);
+      if (!response.ok) throw new Error('未找到示例图片');
+      return response.blob();
+    });
+  });
+  el('copy').onclick = async () => {
+    try {await navigator.clipboard.writeText(el('fen').value); el('copy').textContent = '已复制';}
+    catch {el('fen').select(); el('status').textContent = '已选中 FEN，请按 Ctrl / ⌘ + C 复制。';}
+  };
+</script>
+</html>

@@ -37,6 +37,28 @@ IDX_TO_NAME = {
 EMPTY_IDX = 14
 ROWS = 10
 COLS = 9
+FEN_TO_IDX = {symbol: index for index, symbol in IDX_TO_FEN.items() if symbol}
+
+
+def parse_fen(fen: str) -> list[int]:
+    """把仅含棋盘布局的规范 FEN 展开为 90 个类别索引。"""
+    rows = fen.split("/")
+    if len(rows) != ROWS:
+        raise ValueError("FEN 必须有 10 行")
+    board = []
+    for number, row in enumerate(rows, 1):
+        for char in row:
+            if char in "123456789":
+                board.extend([EMPTY_IDX] * int(char))
+            elif char in FEN_TO_IDX:
+                board.append(FEN_TO_IDX[char])
+            else:
+                raise ValueError(f"FEN 第 {number} 行含无效字符 {char!r}")
+        if len(board) != number * COLS:
+            raise ValueError(f"FEN 第 {number} 行必须有 9 格")
+    if build_fen(board) != fen:
+        raise ValueError("FEN 中连续空格应合并为一个数字")
+    return board
 
 
 def build_fen(predictions: list[int]) -> str:

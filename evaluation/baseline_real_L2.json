@@ -1,0 +1,295 @@
+{
+  "manifest": "evaluation\\real_manifest.csv",
+  "model": "data/models/checkpoint_standard_v4.pth",
+  "model_paths": [
+    "data/models/checkpoint_standard_v4.pth"
+  ],
+  "model_weights": null,
+  "prior_level": 2,
+  "device": "cuda",
+  "backbone": "mobilenet_v3_small",
+  "overall": {
+    "count": 25,
+    "detected": 25,
+    "grid_accepted": 25,
+    "correct_cells": 2012,
+    "exact": 7,
+    "cell_accuracy": 0.8942222222222223,
+    "exact_rate": 0.28
+  },
+  "non_initial": {
+    "count": 16,
+    "detected": 16,
+    "grid_accepted": 16,
+    "correct_cells": 1292,
+    "exact": 1,
+    "cell_accuracy": 0.8972222222222223,
+    "exact_rate": 0.0625
+  },
+  "by_style": {
+    "plastic": {
+      "count": 3,
+      "detected": 3,
+      "grid_accepted": 3,
+      "correct_cells": 241,
+      "exact": 2,
+      "cell_accuracy": 0.8925925925925926,
+      "exact_rate": 0.6666666666666666
+    },
+    "screen": {
+      "count": 14,
+      "detected": 14,
+      "grid_accepted": 14,
+      "correct_cells": 1130,
+      "exact": 1,
+      "cell_accuracy": 0.8968253968253969,
+      "exact_rate": 0.07142857142857142
+    },
+    "unknown": {
+      "count": 1,
+      "detected": 1,
+      "grid_accepted": 1,
+      "correct_cells": 90,
+      "exact": 1,
+      "cell_accuracy": 1.0,
+      "exact_rate": 1.0
+    },
+    "wood": {
+      "count": 7,
+      "detected": 7,
+      "grid_accepted": 7,
+      "correct_cells": 551,
+      "exact": 3,
+      "cell_accuracy": 0.8746031746031746,
+      "exact_rate": 0.42857142857142855
+    }
+  },
+  "mean_latency_seconds": 0.0908248279998952,
+  "results": [
+    {
+      "path": "evaluation/real_images/real_001_wood_initial_red_bottom.jpg",
+      "status": "OK",
+      "correct_cells": 90,
+      "fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "expected_fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "style": "wood",
+      "layout_type": "initial"
+    },
+    {
+      "path": "evaluation/real_images/real_002_wood_initial_red_top.jpeg",
+      "status": "OK",
+      "correct_cells": 90,
+      "fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "expected_fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "style": "wood",
+      "layout_type": "initial"
+    },
+    {
+      "path": "evaluation/real_images/real_003_plastic_initial_red_top.jpg",
+      "status": "OK",
+      "correct_cells": 90,
+      "fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "expected_fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "style": "plastic",
+      "layout_type": "initial"
+    },
+    {
+      "path": "evaluation/real_images/real_004_screen_initial_red_bottom.png",
+      "status": "NG",
+      "correct_cells": 62,
+      "fen": "pnp1k4/9/9/9/9/6A2/P1a6/1P7/4A4/1N2K1PN1",
+      "expected_fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "style": "screen",
+      "layout_type": "initial"
+    },
+    {
+      "path": "evaluation/real_images/real_005_wood_opening_red_bottom.jpg",
+      "status": "NG",
+      "correct_cells": 75,
+      "fen": "1p1a5/9/9/2p1p2Rp/6p2/9/P1P1P1P2/1C2B1N2/9/RNCAKA3",
+      "expected_fen": "rnbakabr1/9/1c4nc1/p1p1p2Rp/6p2/9/P1P1P1P1P/1C2C1N2/9/RNBAKAB2",
+      "style": "wood",
+      "layout_type": "opening"
+    },
+    {
+      "path": "evaluation/real_images/real_006_wood_endgame_red_bottom.jpg",
+      "status": "NG",
+      "correct_cells": 88,
+      "fen": "4ka3/9/9/9/9/9/9/4K4/9/4P4",
+      "expected_fen": "4ka3/9/9/9/9/9/9/4N4/9/4K4",
+      "style": "wood",
+      "layout_type": "endgame"
+    },
+    {
+      "path": "evaluation/real_images/real_007_wood_initial_red_bottom.jpg",
+      "status": "NG",
+      "correct_cells": 67,
+      "fen": "1p1aka1p1/9/9/9/9/9/P3P1P1P/1B5B1/9/4KA1PA",
+      "expected_fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "style": "wood",
+      "layout_type": "initial"
+    },
+    {
+      "path": "evaluation/real_images/real_008_plastic_midgame_red_bottom.jpg",
+      "status": "NG",
+      "correct_cells": 61,
+      "fen": "A8/9/9/9/9/2R6/R8/4N4/9/2N6",
+      "expected_fen": "1rbak4/4a4/1cn1b4/p1p1p3p/9/2P3p2/P1N5P/4C1nC1/3RK4/1RBA1rBc1",
+      "style": "plastic",
+      "layout_type": "midgame"
+    },
+    {
+      "path": "evaluation/real_images/real_009_wood_initial_red_top.png",
+      "status": "OK",
+      "correct_cells": 90,
+      "fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "expected_fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "style": "wood",
+      "layout_type": "initial"
+    },
+    {
+      "path": "evaluation/real_images/real_010_unknown_initial_red_bottom.jpg",
+      "status": "OK",
+      "correct_cells": 90,
+      "fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "expected_fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "style": "unknown",
+      "layout_type": "initial"
+    },
+    {
+      "path": "evaluation/real_images/real_011_screen_endgame_red_bottom_01.png",
+      "status": "NG",
+      "correct_cells": 83,
+      "fen": "4k4/9/9/7P1/9/2C6/9/3A5/4A4/5K3",
+      "expected_fen": "3aka3/9/9/2p4N1/2r6/2B6/9/3A5/4A4/1C3K3",
+      "style": "screen",
+      "layout_type": "endgame"
+    },
+    {
+      "path": "evaluation/real_images/real_012_screen_endgame_red_bottom_02.png",
+      "status": "NG",
+      "correct_cells": 77,
+      "fen": "9/3pCn3/4n4/9/9/9/9/7R1/9/9",
+      "expected_fen": "3k1a3/4a4/9/9/9/9/9/3p5/4C4/3KCRR2",
+      "style": "screen",
+      "layout_type": "endgame"
+    },
+    {
+      "path": "evaluation/real_images/real_013_screen_endgame_red_bottom_03.png",
+      "status": "NG",
+      "correct_cells": 81,
+      "fen": "n3k4/P4N3/9/9/9/5R2P/4p4/4C4/7p1/5C3",
+      "expected_fen": "4k4/C4R3/9/9/9/5R2P/4r4/4B3B/4p2r1/5K3",
+      "style": "screen",
+      "layout_type": "endgame"
+    },
+    {
+      "path": "evaluation/real_images/real_014_screen_endgame_red_bottom_04.png",
+      "status": "NG",
+      "correct_cells": 87,
+      "fen": "9/4aR3/3k4p/9/9/9/9/9/9/4K4",
+      "expected_fen": "9/4aR3/3k1a2b/9/6b2/9/9/9/9/4K4",
+      "style": "screen",
+      "layout_type": "endgame"
+    },
+    {
+      "path": "evaluation/real_images/real_015_screen_endgame_red_top_01.png",
+      "status": "NG",
+      "correct_cells": 87,
+      "fen": "4k4/5R1N1/5R3/9/9/9/9/9/4p1r2/5C3",
+      "expected_fen": "4k4/5R1C1/5R3/9/9/9/9/9/4r1r2/5K3",
+      "style": "screen",
+      "layout_type": "endgame"
+    },
+    {
+      "path": "evaluation/real_images/real_016_screen_endgame_red_top_02.png",
+      "status": "NG",
+      "correct_cells": 84,
+      "fen": "9/4k4/9/9/9/9/8P/5A3/4P4/4K4",
+      "expected_fen": "4k4/9/9/p8/8p/9/8P/5A3/4A4/r3K4",
+      "style": "screen",
+      "layout_type": "endgame"
+    },
+    {
+      "path": "evaluation/real_images/real_017_wood_initial_red_top.jpg",
+      "status": "NG",
+      "correct_cells": 51,
+      "fen": "3n5/4P4/5NN2/9/3P2PR1/5P3/9/9/9/9",
+      "expected_fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "style": "wood",
+      "layout_type": "initial"
+    },
+    {
+      "path": "evaluation/real_images/real_018_plastic_empty_unknown.png",
+      "status": "OK",
+      "correct_cells": 90,
+      "fen": "9/9/9/9/9/9/9/9/9/9",
+      "expected_fen": "9/9/9/9/9/9/9/9/9/9",
+      "style": "plastic",
+      "layout_type": "empty"
+    },
+    {
+      "path": "evaluation/real_images/real_019_screen_midgame_red_top.png",
+      "status": "NG",
+      "correct_cells": 82,
+      "fen": "4k4/4a4/C3b3n/4p1p1N/1p6P/P5P2/1nc2c3/1NR1B1C2/4P4/2BAK1R2",
+      "expected_fen": "3ak1b2/4a4/C3b3n/p3p1p1N/1r6P/P5P2/1nc2c3/1RN1B1Cr1/4A4/2BAK1R2",
+      "style": "screen",
+      "layout_type": "midgame"
+    },
+    {
+      "path": "evaluation/real_images/real_020_screen_initial_red_top.png",
+      "status": "OK",
+      "correct_cells": 90,
+      "fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "expected_fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "style": "screen",
+      "layout_type": "initial"
+    },
+    {
+      "path": "evaluation/real_images/real_021_screen_midgame_red_top.png",
+      "status": "NG",
+      "correct_cells": 80,
+      "fen": "1rbp1a2r/9/2n1b1n2/p3p1p1p/2p6/2P3P2/P3P3P/2N3N2/9/4K1B1R",
+      "expected_fen": "1rbaka2r/9/2n1b1nc1/p3p1p1p/2p6/2P3PC1/Pc2P3P/2N1C1N2/9/1RBAKAB1R",
+      "style": "screen",
+      "layout_type": "midgame"
+    },
+    {
+      "path": "evaluation/real_images/real_022_screen_midgame_red_top.png",
+      "status": "NG",
+      "correct_cells": 77,
+      "fen": "5abr1/4p4/2n1b1n2/pc6p/2p3p2/9/2P1N1P1P/6N2/9/N1RP1PB2",
+      "expected_fen": "4kabr1/4a4/2n1b1nc1/pc6p/2p1C1p2/7R1/P1PrN1P1P/4C1N2/9/R1BAKAB2",
+      "style": "screen",
+      "layout_type": "midgame"
+    },
+    {
+      "path": "evaluation/real_images/real_023_qqchess_live_midgame_red_top.png",
+      "status": "NG",
+      "correct_cells": 81,
+      "fen": "4kpbr1/4a4/2n1b3n/p3p1p1p/3r5/6P1P/P3P4/2N1B1N2/4P4/N3K1B2",
+      "expected_fen": "4kabr1/4a4/2n1bc2n/p3p1pCp/1c1r5/6P1P/P3P4/2N1BCN2/4A4/R3KABR1",
+      "style": "screen",
+      "layout_type": "midgame"
+    },
+    {
+      "path": "evaluation/real_images/real_024_qqchess_live_sparse_midgame_red_top.png",
+      "status": "NG",
+      "correct_cells": 78,
+      "fen": "1r3pbr1/4p4/2n1b4/p1p5p/9/2P3P2/PN2N3n/9/9/2BP1P3",
+      "expected_fen": "1r2kabr1/4a4/2n1b4/pcp5p/4R4/2P3B2/PR1CN3n/4C4/9/2BAKA3",
+      "style": "screen",
+      "layout_type": "midgame"
+    },
+    {
+      "path": "evaluation/real_images/real_025_qqchess_live_sparse_midgame_red_bottom.png",
+      "status": "NG",
+      "correct_cells": 81,
+      "fen": "C4a3/4p4/4b1n2/p5p1p/3r5/2p1N1P2/PR2P3P/N1n6/4P4/2C2A3",
+      "expected_fen": "C2k1ab2/4a4/2c1b1n2/p5p1p/3r5/2p1C1P2/PR2P3P/N1n1B4/4A4/2B1KA3",
+      "style": "screen",
+      "layout_type": "midgame"
+    }
+  ]
+}

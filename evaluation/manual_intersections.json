@@ -1,0 +1,15 @@
+{
+  "coordinate_system": "Image resized to 240 x 240; outermost grid intersections in image TL,TR,BR,BL order. Estimated by visual inspection, including occluded corners. Cropped corners in real_009 and real_012 extrapolated along grid lines.",
+  "points": {
+    "real_001": [[29,22],[213,24],[221,204],[16,202]],
+    "real_005": [[9,37],[214,29],[227,209],[20,220]],
+    "real_008": [[15,42],[215,30],[217,218],[15,208]],
+    "real_009": [[94,3],[225,54],[146,201],[-7,126]],
+    "real_011": [[11,14],[228,13],[228,224],[15,226]],
+    "real_012": [[40,21],[219,16],[253,197],[-3,203]],
+    "real_013": [[21,9],[219,9],[220,226],[20,226]],
+    "real_016": [[28,8],[230,25],[226,213],[20,214]],
+    "real_019": [[20,18],[221,18],[221,203],[20,203]],
+    "real_022": [[30,18],[215,18],[215,211],[30,211]]
+  }
+}

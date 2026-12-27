@@ -10,6 +10,7 @@ import cv2
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from scripts.inference_args import add_prior_level
 from src.fen.fen_builder import IDX_TO_FEN, IDX_TO_NAME  # noqa: E402
 from src.pipeline import Pipeline  # noqa: E402
 
@@ -103,9 +104,16 @@ def diagnose_manifest_errors(
     top: int = 20,
     ensemble_models: list[str] | None = None,
     model_weights: list[float] | None = None,
+    prior_level: int = 2,
 ) -> dict:
     model_paths, weights = build_model_config(model, ensemble_models or [], model_weights)
-    pipeline = Pipeline(model_paths, backbone=backbone, device=device, model_weights=weights)
+    pipeline = Pipeline(
+        model_paths,
+        backbone=backbone,
+        device=device,
+        model_weights=weights,
+        prior_level=prior_level,
+    )
     rows = list(csv.DictReader(open(manifest, encoding="utf-8-sig")))
 
     by_style = defaultdict(Counter)
@@ -190,6 +198,7 @@ def diagnose_manifest_errors(
         "model": model,
         "model_paths": model_paths,
         "model_weights": weights,
+        "prior_level": prior_level,
         "total_boards": total_boards,
         "evaluated_boards": evaluated_boards,
         "read_errors": read_errors,
@@ -244,6 +253,7 @@ def main():
     parser.add_argument("--device", default="cpu", choices=["cpu", "cuda"], help="推理设备")
     parser.add_argument("--top", type=int, default=20, help="聚合报告保留的 Top N")
     parser.add_argument("--json-output", help="保存完整 JSON 诊断报告")
+    add_prior_level(parser)
     args = parser.parse_args()
 
     report = diagnose_manifest_errors(
@@ -254,6 +264,7 @@ def main():
         top=args.top,
         ensemble_models=args.ensemble_model,
         model_weights=args.ensemble_weight,
+        prior_level=args.prior_level,
     )
     summary = {key: value for key, value in report.items() if key != "board_errors"}
     print(json.dumps(summary, ensure_ascii=False, indent=2))

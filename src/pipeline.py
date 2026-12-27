@@ -3,7 +3,7 @@ import numpy as np
 
 from src.analysis import AnalysisResult, AnalysisWarning, CellResult, Correction
 from src.artifacts import save_debug_artifacts, save_visualizations
-from src.fen.fen_builder import EMPTY_IDX, IDX_TO_FEN, IDX_TO_NAME, build_fen
+from src.fen.fen_builder import EMPTY_IDX, IDX_TO_NAME, build_fen, parse_fen
 from src.fen.rules import (
     BLACK_ADVISOR_POINTS,
     BLACK_ELEPHANT_POINTS,
@@ -108,21 +108,7 @@ SPARSE_ENDGAME_MAX_NON_EMPTY = 6
 SPARSE_ENDGAME_MAX_PALACE_CANNON_CONFIDENCE = 0.50
 
 
-def _fen_to_indices(fen: str) -> list[int]:
-    fen_to_idx = {fen_char: idx for idx, fen_char in IDX_TO_FEN.items() if fen_char}
-    indices = []
-    for row in fen.split("/"):
-        for char in row:
-            if char.isdigit():
-                indices.extend([EMPTY_IDX] * int(char))
-            else:
-                indices.append(fen_to_idx[char])
-    if len(indices) != 90:
-        raise ValueError(f"FEN 应展开为 90 格，实际为 {len(indices)}: {fen}")
-    return indices
-
-
-STANDARD_INITIAL_INDICES = _fen_to_indices(STANDARD_INITIAL_FEN)
+STANDARD_INITIAL_INDICES = parse_fen(STANDARD_INITIAL_FEN)
 STANDARD_INITIAL_OCCUPIED = [
     index for index, piece in enumerate(STANDARD_INITIAL_INDICES) if piece != EMPTY_IDX
 ]
@@ -141,7 +127,8 @@ class Pipeline:
 
     输入图像必须为 RGB 格式。命令行入口使用 OpenCV 读取图片后，应先完成 BGR 到
     RGB 的转换。棋盘或网格置信度低于阈值时会主动拒识，避免输出看似完整但不可靠
-    的 FEN。
+    的 FEN。prior_level=0 仅校准空位，1 增加通用先验和可选规则纠错，
+    2 还包括中局和客户端专用先验。所有档位均规范方向并报告静态警告。
     """
 
     def __init__(
@@ -154,7 +141,11 @@ class Pipeline:
         apply_rules: bool = True,
         patch_scales: tuple[float, ...] | None = None,
         model_weights: list[float] | None = None,
+        prior_level: int = 2,
     ):
+        if type(prior_level) is not int or prior_level not in (0, 1, 2):
+            raise ValueError("prior_level 必须是 0、1 或 2")
+        self.prior_level = prior_level
         self.predictor = PiecePredictor(
             model_path, device=device, backbone=backbone, model_weights=model_weights
         )
@@ -1301,111 +1292,56 @@ class Pipeline:
             col_positions = grid.col_positions
 
         raw_fen = build_fen(model_predictions)
-        predictions, confidences, calibration_corrections = self._calibrate_empty_predictions(
+        predictions, confidences, corrections = self._calibrate_empty_predictions(
             model_predictions, model_confidences, probabilities
         )
-        predictions, confidences, initial_corrections = self._apply_initial_position_prior(
-            predictions, confidences, probabilities
-        )
-        (
-            predictions,
-            confidences,
-            visual_initial_corrections,
-        ) = self._apply_visual_initial_position_prior(
-            predictions,
-            confidences,
-            probabilities,
-            board,
-            row_positions,
-            col_positions,
-            orientation,
-        )
-        (
-            predictions,
-            confidences,
-            static_position_corrections,
-        ) = self._apply_static_position_probability_prior(predictions, confidences, probabilities)
-        (
-            predictions,
-            confidences,
-            dense_midgame_alignment_corrections,
-        ) = self._apply_dense_midgame_alignment_prior(
-            predictions, confidences, probabilities, orientation
-        )
-        (
-            predictions,
-            confidences,
-            dense_midgame_home_corrections,
-        ) = self._apply_dense_midgame_home_rank_prior(
-            predictions, confidences, probabilities, orientation
-        )
-        (
-            predictions,
-            confidences,
-            dense_midgame_shifted_home_corrections,
-        ) = self._apply_dense_midgame_shifted_home_rank_prior(
-            predictions, confidences, probabilities, orientation
-        )
-        (
-            predictions,
-            confidences,
-            live_qqchess_home_corrections,
-        ) = self._apply_live_qqchess_home_rank_prior(
-            predictions, confidences, probabilities, orientation
-        )
-        (
-            predictions,
-            confidences,
-            live_qqchess_sparse_home_corrections,
-        ) = self._apply_live_qqchess_sparse_home_rank_prior(
-            predictions, confidences, probabilities, orientation
-        )
-        (
-            predictions,
-            confidences,
-            live_qqchess_red_bottom_sparse_corrections,
-        ) = self._apply_live_qqchess_red_bottom_sparse_home_rank_prior(
-            predictions, confidences, probabilities, orientation
-        )
-        (
-            predictions,
-            confidences,
-            sparse_endgame_corrections,
-        ) = self._apply_sparse_endgame_identity_prior(predictions, confidences)
-        if self.apply_rules:
-            final_predictions, rule_corrections = legalize_predictions_with_corrections(
+        if self.prior_level >= 1:
+            predictions, confidences, changes = self._apply_initial_position_prior(
+                predictions, confidences, probabilities
+            )
+            corrections.extend(changes)
+            predictions, confidences, changes = self._apply_visual_initial_position_prior(
+                predictions,
+                confidences,
+                probabilities,
+                board,
+                row_positions,
+                col_positions,
+                orientation,
+            )
+            corrections.extend(changes)
+            predictions, confidences, changes = self._apply_static_position_probability_prior(
+                predictions, confidences, probabilities
+            )
+            corrections.extend(changes)
+
+        if self.prior_level == 2:
+            for prior in (
+                self._apply_dense_midgame_alignment_prior,
+                self._apply_dense_midgame_home_rank_prior,
+                self._apply_dense_midgame_shifted_home_rank_prior,
+                self._apply_live_qqchess_home_rank_prior,
+                self._apply_live_qqchess_sparse_home_rank_prior,
+                self._apply_live_qqchess_red_bottom_sparse_home_rank_prior,
+            ):
+                predictions, confidences, changes = prior(
+                    predictions, confidences, probabilities, orientation
+                )
+                corrections.extend(changes)
+
+        # 保持原有顺序，先做中局修正，最后判断稀疏残局和规则纠错。
+        if self.prior_level >= 1:
+            predictions, confidences, changes = self._apply_sparse_endgame_identity_prior(
                 predictions, confidences
             )
-            corrections = (
-                calibration_corrections
-                + initial_corrections
-                + visual_initial_corrections
-                + static_position_corrections
-                + dense_midgame_alignment_corrections
-                + dense_midgame_home_corrections
-                + dense_midgame_shifted_home_corrections
-                + live_qqchess_home_corrections
-                + live_qqchess_sparse_home_corrections
-                + live_qqchess_red_bottom_sparse_corrections
-                + sparse_endgame_corrections
-                + rule_corrections
-            )
-        else:
-            final_predictions = predictions
-            corrections = (
-                calibration_corrections
-                + initial_corrections
-                + visual_initial_corrections
-                + static_position_corrections
-                + dense_midgame_alignment_corrections
-                + dense_midgame_home_corrections
-                + dense_midgame_shifted_home_corrections
-                + live_qqchess_home_corrections
-                + live_qqchess_sparse_home_corrections
-                + live_qqchess_red_bottom_sparse_corrections
-                + sparse_endgame_corrections
-            )
-        warnings = validate_position(final_predictions, orientation)
+            corrections.extend(changes)
+            if self.apply_rules:
+                predictions, changes = legalize_predictions_with_corrections(
+                    predictions, confidences
+                )
+                corrections.extend(changes)
+
+        warnings = validate_position(predictions, orientation)
         low_confidence = [
             divmod(index, COLS) for index, confidence in enumerate(confidences) if confidence < 0.5
         ]
@@ -1428,10 +1364,10 @@ class Pipeline:
                 confidence=float(confidences[index]),
                 raw_prediction=model_predictions[index],
             )
-            for index, prediction in enumerate(final_predictions)
+            for index, prediction in enumerate(predictions)
         ]
         result = AnalysisResult(
-            fen=build_fen(final_predictions),
+            fen=build_fen(predictions),
             raw_fen=raw_fen,
             orientation=orientation,
             board_confidence=detection.confidence,

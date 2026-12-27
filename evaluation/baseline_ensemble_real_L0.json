@@ -1,0 +1,303 @@
+{
+  "manifest": "evaluation\\real_manifest.csv",
+  "model": "data/models/checkpoint_standard_v4.pth",
+  "model_paths": [
+    "data/models/checkpoint_standard_v4.pth",
+    "data/models/checkpoint_standard_v5.pth",
+    "data/models/checkpoint_standard_v6.pth",
+    "data/models/checkpoint_standard_v8.pth"
+  ],
+  "model_weights": [
+    0.44,
+    0.03,
+    0.36,
+    0.17
+  ],
+  "prior_level": 0,
+  "device": "cuda",
+  "backbone": "mobilenet_v3_small",
+  "overall": {
+    "count": 25,
+    "detected": 25,
+    "grid_accepted": 25,
+    "correct_cells": 1835,
+    "exact": 1,
+    "cell_accuracy": 0.8155555555555556,
+    "exact_rate": 0.04
+  },
+  "non_initial": {
+    "count": 16,
+    "detected": 16,
+    "grid_accepted": 16,
+    "correct_cells": 1289,
+    "exact": 1,
+    "cell_accuracy": 0.8951388888888889,
+    "exact_rate": 0.0625
+  },
+  "by_style": {
+    "plastic": {
+      "count": 3,
+      "detected": 3,
+      "grid_accepted": 3,
+      "correct_cells": 228,
+      "exact": 0,
+      "cell_accuracy": 0.8444444444444444,
+      "exact_rate": 0.0
+    },
+    "screen": {
+      "count": 14,
+      "detected": 14,
+      "grid_accepted": 14,
+      "correct_cells": 1119,
+      "exact": 1,
+      "cell_accuracy": 0.888095238095238,
+      "exact_rate": 0.07142857142857142
+    },
+    "unknown": {
+      "count": 1,
+      "detected": 1,
+      "grid_accepted": 1,
+      "correct_cells": 45,
+      "exact": 0,
+      "cell_accuracy": 0.5,
+      "exact_rate": 0.0
+    },
+    "wood": {
+      "count": 7,
+      "detected": 7,
+      "grid_accepted": 7,
+      "correct_cells": 443,
+      "exact": 0,
+      "cell_accuracy": 0.7031746031746032,
+      "exact_rate": 0.0
+    }
+  },
+  "mean_latency_seconds": 0.11162062799994601,
+  "results": [
+    {
+      "path": "evaluation/real_images/real_001_wood_initial_red_bottom.jpg",
+      "status": "NG",
+      "correct_cells": 78,
+      "fen": "pbpakpppp/9/1p5k1/p1p1p1p1p/9/9/P1P1A1P1P/1C5C1/9/RNCAKAKNR",
+      "expected_fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "style": "wood",
+      "layout_type": "initial"
+    },
+    {
+      "path": "evaluation/real_images/real_002_wood_initial_red_top.jpeg",
+      "status": "NG",
+      "correct_cells": 46,
+      "fen": "3b2n2/4bn3/2b3bb1/3b4b/5b3/5P3/R8/2RR2b2/4N3n/1k7",
+      "expected_fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "style": "wood",
+      "layout_type": "initial"
+    },
+    {
+      "path": "evaluation/real_images/real_003_plastic_initial_red_top.jpg",
+      "status": "NG",
+      "correct_cells": 77,
+      "fen": "ppkaka1b1/9/1p5p1/p1p1p1p1p/9/9/P1P1P1A1A/1C5R1/9/RNCAKAKNR",
+      "expected_fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "style": "plastic",
+      "layout_type": "initial"
+    },
+    {
+      "path": "evaluation/real_images/real_004_screen_initial_red_bottom.png",
+      "status": "NG",
+      "correct_cells": 66,
+      "fen": "pncak1kn1/9/9/9/9/6A2/P1N1N3N/1N5N1/4A4/NNNPKARNR",
+      "expected_fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "style": "screen",
+      "layout_type": "initial"
+    },
+    {
+      "path": "evaluation/real_images/real_005_wood_opening_red_bottom.jpg",
+      "status": "NG",
+      "correct_cells": 78,
+      "fen": "pp1ak4/9/1p4bp1/p1p1p2Rp/6p2/9/P1P1P1P1A/1C2C1N2/9/RNCAKAC2",
+      "expected_fen": "rnbakabr1/9/1c4nc1/p1p1p2Rp/6p2/9/P1P1P1P1P/1C2C1N2/9/RNBAKAB2",
+      "style": "wood",
+      "layout_type": "opening"
+    },
+    {
+      "path": "evaluation/real_images/real_006_wood_endgame_red_bottom.jpg",
+      "status": "NG",
+      "correct_cells": 87,
+      "fen": "4kp3/9/9/9/9/9/9/4C4/9/4P4",
+      "expected_fen": "4ka3/9/9/9/9/9/9/4N4/9/4K4",
+      "style": "wood",
+      "layout_type": "endgame"
+    },
+    {
+      "path": "evaluation/real_images/real_007_wood_initial_red_bottom.jpg",
+      "status": "NG",
+      "correct_cells": 62,
+      "fen": "1p1aN4/4R4/9/9/9/9/P1P1P1P1P/1R5B1/1AA1A1AP1/2KAKAKNA",
+      "expected_fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "style": "wood",
+      "layout_type": "initial"
+    },
+    {
+      "path": "evaluation/real_images/real_008_plastic_midgame_red_bottom.jpg",
+      "status": "NG",
+      "correct_cells": 62,
+      "fen": "9/9/9/9/9/2R6/R7R/4N2R1/9/2RR2P2",
+      "expected_fen": "1rbak4/4a4/1cn1b4/p1p1p3p/9/2P3p2/P1N5P/4C1nC1/3RK4/1RBA1rBc1",
+      "style": "plastic",
+      "layout_type": "midgame"
+    },
+    {
+      "path": "evaluation/real_images/real_009_wood_initial_red_top.png",
+      "status": "NG",
+      "correct_cells": 48,
+      "fen": "6n2/9/2RNRR3/6N1N/3N1N2N/8N/8R/8N/8N/9",
+      "expected_fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "style": "wood",
+      "layout_type": "initial"
+    },
+    {
+      "path": "evaluation/real_images/real_010_unknown_initial_red_bottom.jpg",
+      "status": "NG",
+      "correct_cells": 45,
+      "fen": "3a1a1b1/9/9/9/9/P1P1P1P1P/1A7/9/RRRARPRNN/1p5a1",
+      "expected_fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "style": "unknown",
+      "layout_type": "initial"
+    },
+    {
+      "path": "evaluation/real_images/real_011_screen_endgame_red_bottom_01.png",
+      "status": "NG",
+      "correct_cells": 84,
+      "fen": "4k4/9/9/7N1/9/2C6/9/3A5/4A4/1B3K3",
+      "expected_fen": "3aka3/9/9/2p4N1/2r6/2B6/9/3A5/4A4/1C3K3",
+      "style": "screen",
+      "layout_type": "endgame"
+    },
+    {
+      "path": "evaluation/real_images/real_012_screen_endgame_red_bottom_02.png",
+      "status": "NG",
+      "correct_cells": 77,
+      "fen": "5p3/9/1R7/3n5/9/9/9/4N4/3nCp3/9",
+      "expected_fen": "3k1a3/4a4/9/9/9/9/9/3p5/4C4/3KCRR2",
+      "style": "screen",
+      "layout_type": "endgame"
+    },
+    {
+      "path": "evaluation/real_images/real_013_screen_endgame_red_bottom_03.png",
+      "status": "NG",
+      "correct_cells": 82,
+      "fen": "n3k4/R4R3/9/9/9/5R2P/4p4/4C3K/4p2pk/5C3",
+      "expected_fen": "4k4/C4R3/9/9/9/5R2P/4r4/4B3B/4p2r1/5K3",
+      "style": "screen",
+      "layout_type": "endgame"
+    },
+    {
+      "path": "evaluation/real_images/real_014_screen_endgame_red_bottom_04.png",
+      "status": "NG",
+      "correct_cells": 88,
+      "fen": "9/4aR3/3k1a2p/9/6p2/9/9/9/9/4K4",
+      "expected_fen": "9/4aR3/3k1a2b/9/6b2/9/9/9/9/4K4",
+      "style": "screen",
+      "layout_type": "endgame"
+    },
+    {
+      "path": "evaluation/real_images/real_015_screen_endgame_red_top_01.png",
+      "status": "OK",
+      "correct_cells": 90,
+      "fen": "4k4/5R1C1/5R3/9/9/9/9/9/4r1r2/5K3",
+      "expected_fen": "4k4/5R1C1/5R3/9/9/9/9/9/4r1r2/5K3",
+      "style": "screen",
+      "layout_type": "endgame"
+    },
+    {
+      "path": "evaluation/real_images/real_016_screen_endgame_red_top_02.png",
+      "status": "NG",
+      "correct_cells": 83,
+      "fen": "9/4k4/9/9/9/9/8P/5A3/4P4/p3N4",
+      "expected_fen": "4k4/9/9/p8/8p/9/8P/5A3/4A4/r3K4",
+      "style": "screen",
+      "layout_type": "endgame"
+    },
+    {
+      "path": "evaluation/real_images/real_017_wood_initial_red_top.jpg",
+      "status": "NG",
+      "correct_cells": 44,
+      "fen": "4cn2c/9/6p1c/c7b/c8/NRP6/R6n1/1cNN1RR2/4PN2N/5n3",
+      "expected_fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "style": "wood",
+      "layout_type": "initial"
+    },
+    {
+      "path": "evaluation/real_images/real_018_plastic_empty_unknown.png",
+      "status": "NG",
+      "correct_cells": 89,
+      "fen": "9/9/9/9/9/3K5/9/9/9/9",
+      "expected_fen": "9/9/9/9/9/9/9/9/9/9",
+      "style": "plastic",
+      "layout_type": "empty"
+    },
+    {
+      "path": "evaluation/real_images/real_019_screen_midgame_red_top.png",
+      "status": "NG",
+      "correct_cells": 76,
+      "fen": "3pn1b2/C3p4/4b3n/8R/1p6P/P5P2/1nn2c3/1RN1R1Cr1/4A4/2RAR1R2",
+      "expected_fen": "3ak1b2/4a4/C3b3n/p3p1p1N/1r6P/P5P2/1nc2c3/1RN1B1Cr1/4A4/2BAK1R2",
+      "style": "screen",
+      "layout_type": "midgame"
+    },
+    {
+      "path": "evaluation/real_images/real_020_screen_initial_red_top.png",
+      "status": "NG",
+      "correct_cells": 80,
+      "fen": "rnbpnpbnr/9/1n5n1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNCPCPCNR",
+      "expected_fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "style": "screen",
+      "layout_type": "initial"
+    },
+    {
+      "path": "evaluation/real_images/real_021_screen_midgame_red_top.png",
+      "status": "NG",
+      "correct_cells": 78,
+      "fen": "1rrprp2r/9/2n1b1nn1/p3p1p1p/2p6/2P3PC1/Pp2P3P/2N1C1N2/9/1NCPCPC1R",
+      "expected_fen": "1rbaka2r/9/2n1b1nc1/p3p1p1p/2p6/2P3PC1/Pc2P3P/2N1C1N2/9/1RBAKAB1R",
+      "style": "screen",
+      "layout_type": "midgame"
+    },
+    {
+      "path": "evaluation/real_images/real_022_screen_midgame_red_top.png",
+      "status": "NG",
+      "correct_cells": 77,
+      "fen": "3anpbr1/4p4/2n1b1nc1/pc6p/2p1C1p2/7N1/N1PnN1P1P/4C1N2/9/N1CPCPC2",
+      "expected_fen": "4kabr1/4a4/2n1b1nc1/pc6p/2p1C1p2/7R1/P1PrN1P1P/4C1N2/9/R1BAKAB2",
+      "style": "screen",
+      "layout_type": "midgame"
+    },
+    {
+      "path": "evaluation/real_images/real_023_qqchess_live_midgame_red_top.png",
+      "status": "NG",
+      "correct_cells": 78,
+      "fen": "4npbr1/4p4/2n1bn2n/p3p1pCp/1n1r5/6P1P/P3P4/2N1CCN2/4P4/N3CPCN1",
+      "expected_fen": "4kabr1/4a4/2n1bc2n/p3p1pCp/1c1r5/6P1P/P3P4/2N1BCN2/4A4/R3KABR1",
+      "style": "screen",
+      "layout_type": "midgame"
+    },
+    {
+      "path": "evaluation/real_images/real_024_qqchess_live_sparse_midgame_red_top.png",
+      "status": "NG",
+      "correct_cells": 79,
+      "fen": "1r2npbr1/4p4/2n1b4/pcp5p/4N4/2P3C2/PN1NN3n/4C4/9/2CPCP3",
+      "expected_fen": "1r2kabr1/4a4/2n1b4/pcp5p/4R4/2P3B2/PR1CN3n/4C4/9/2BAKA3",
+      "style": "screen",
+      "layout_type": "midgame"
+    },
+    {
+      "path": "evaluation/real_images/real_025_qqchess_live_sparse_midgame_red_bottom.png",
+      "status": "NG",
+      "correct_cells": 81,
+      "fen": "C2n1pb2/4p4/2p1b1n2/p5p1p/3r5/2p1C1P2/PR2P3P/N1n1C4/4P4/2C1CP3",
+      "expected_fen": "C2k1ab2/4a4/2c1b1n2/p5p1p/3r5/2p1C1P2/PR2P3P/N1n1B4/4A4/2B1KA3",
+      "style": "screen",
+      "layout_type": "midgame"
+    }
+  ]
+}

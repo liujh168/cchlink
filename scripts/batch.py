@@ -9,6 +9,7 @@ import cv2
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from scripts.inference_args import add_prior_level
 from src.pipeline import Pipeline  # noqa: E402
 
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".webp"}
@@ -133,13 +134,18 @@ def main():
     parser.add_argument("--backbone", default="mobilenet_v3_small", help="模型骨干网络")
     parser.add_argument("--visualize-dir", help="保存每张图片可视化结果的根目录")
     parser.add_argument("--debug-dir", help="保存每张图片完整调试产物的根目录")
+    add_prior_level(parser)
     args = parser.parse_args()
 
     model_paths, model_weights = build_model_config(
         args.model, args.ensemble_model, args.ensemble_weight
     )
     pipeline = Pipeline(
-        model_paths, device=args.device, backbone=args.backbone, model_weights=model_weights
+        model_paths,
+        device=args.device,
+        backbone=args.backbone,
+        model_weights=model_weights,
+        prior_level=args.prior_level,
     )
     rows = run_batch(
         args.input_dir,

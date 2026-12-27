@@ -1,0 +1,421 @@
+{
+  "totals": {
+    "cchlink_L2": {
+      "boards": 13,
+      "wrong_piece": 42,
+      "missing": 223,
+      "correct": 816,
+      "extra": 89,
+      "exact": 0
+    },
+    "onnx_reference": {
+      "boards": 13,
+      "correct": 1170,
+      "exact": 13
+    },
+    "onnx_centered": {
+      "boards": 13,
+      "correct": 1170,
+      "exact": 13
+    }
+  },
+  "groups": {
+    "JJ-screen": {
+      "cchlink_L2": {
+        "boards": 10,
+        "wrong_piece": 31,
+        "missing": 161,
+        "correct": 623,
+        "extra": 85,
+        "exact": 0
+      },
+      "onnx_reference": {
+        "boards": 10,
+        "correct": 900,
+        "exact": 10
+      },
+      "onnx_centered": {
+        "boards": 10,
+        "correct": 900,
+        "exact": 10
+      }
+    },
+    "robot-desk": {
+      "cchlink_L2": {
+        "boards": 2,
+        "missing": 50,
+        "correct": 120,
+        "extra": 4,
+        "wrong_piece": 6,
+        "exact": 0
+      },
+      "onnx_reference": {
+        "boards": 2,
+        "correct": 180,
+        "exact": 2
+      },
+      "onnx_centered": {
+        "boards": 2,
+        "correct": 180,
+        "exact": 2
+      }
+    },
+    "physical-board": {
+      "cchlink_L2": {
+        "boards": 1,
+        "missing": 12,
+        "correct": 73,
+        "wrong_piece": 5,
+        "exact": 0
+      },
+      "onnx_reference": {
+        "boards": 1,
+        "correct": 90,
+        "exact": 1
+      },
+      "onnx_centered": {
+        "boards": 1,
+        "correct": 90,
+        "exact": 1
+      }
+    }
+  },
+  "images": [
+    {
+      "path": "output/external_trial/2313a6463a72fbe9c702f6e8c9e0af36.png",
+      "results": {
+        "cchlink_L2": {
+          "symbols": "P.P..bP............R.bN..........R....N.P..............p.....p...C........................",
+          "boards": 1,
+          "wrong_piece": 8,
+          "missing": 22,
+          "correct": 55,
+          "extra": 5,
+          "exact": 0
+        },
+        "onnx_reference": {
+          "symbols": "rnba.kC......a.....cn....c.p...p.p.p..p..........C.P..P.P.P...P..N...N...........R.BAKrBR.",
+          "boards": 1,
+          "correct": 90,
+          "exact": 1
+        },
+        "onnx_centered": {
+          "symbols": "rnba.kC......a.....cn....c.p...p.p.p..p..........C.P..P.P.P...P..N...N...........R.BAKrBR.",
+          "boards": 1,
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "output/external_trial/4fcc90c2335e121372c0a9740dff6bd9.png",
+      "results": {
+        "cchlink_L2": {
+          "symbols": "....c.....n.......C...p..N............R...................R........C.............PPPbP.b.N",
+          "boards": 1,
+          "missing": 8,
+          "correct": 68,
+          "wrong_piece": 4,
+          "extra": 10,
+          "exact": 0
+        },
+        "onnx_reference": {
+          "symbols": "C...ka......ra..N.....................R...............P.......P....B.................KRB..",
+          "boards": 1,
+          "correct": 90,
+          "exact": 1
+        },
+        "onnx_centered": {
+          "symbols": "C...ka......ra..N.....................R...............P.......P....B.................KRB..",
+          "boards": 1,
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "output/external_trial/d223127f14f2cbcdc9425a3fa4dfe4d4.png",
+      "results": {
+        "cchlink_L2": {
+          "symbols": "....c.....n.......................................CC........R....N.K.R............NPbPbP.P",
+          "boards": 1,
+          "missing": 17,
+          "extra": 8,
+          "correct": 60,
+          "wrong_piece": 5,
+          "exact": 0
+        },
+        "onnx_reference": {
+          "symbols": "rnba.k.......a...........R.p...p.p.p..p...........CC..P.n.P...P......N......K.....RBN..B..",
+          "boards": 1,
+          "correct": 90,
+          "exact": 1
+        },
+        "onnx_centered": {
+          "symbols": "rnba.k.......a...........R.p...p.p.p..p...........CC..P.n.P...P......N......K.....RBN..B..",
+          "boards": 1,
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "output/external_trial/db3ea4c0f273dc8f59d3e9e2c8c73005.png",
+      "results": {
+        "cchlink_L2": {
+          "symbols": "....k...............R.P.........p...C.....................R........B....b........PNPbP...N",
+          "boards": 1,
+          "correct": 69,
+          "missing": 10,
+          "extra": 10,
+          "wrong_piece": 1,
+          "exact": 0
+        },
+        "onnx_reference": {
+          "symbols": "..R.k........a.........a.....N......C.p...............P.......P....B.......r.........KRB..",
+          "boards": 1,
+          "correct": 90,
+          "exact": 1
+        },
+        "onnx_centered": {
+          "symbols": "..R.k........a.........a.....N......C.p...............P.......P....B.......r.........KRB..",
+          "boards": 1,
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "output/external_trial/edccde1989f15a9445c00ad3d6438934.png",
+      "results": {
+        "cchlink_L2": {
+          "symbols": "....pn..............bp.k................p...R..p.....p........P...........NNK.R..b........",
+          "boards": 1,
+          "correct": 62,
+          "missing": 15,
+          "extra": 11,
+          "wrong_piece": 2,
+          "exact": 0
+        },
+        "onnx_reference": {
+          "symbols": "..ba.k.......a.....R.......r...p...Rp.p.....p......C..P...N...P.............K......BN..B..",
+          "boards": 1,
+          "correct": 90,
+          "exact": 1
+        },
+        "onnx_centered": {
+          "symbols": "..ba.k.......a.....R.......r...p...Rp.p.....p......C..P...N...P.............K......BN..B..",
+          "boards": 1,
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "output/external_trial/fa2a6d63eb4baf3c2c39166e70c95f67.png",
+      "results": {
+        "cchlink_L2": {
+          "symbols": "..........n...........k.b...p.....p...........CN...P...........BR.PN..R...........PPb....P",
+          "boards": 1,
+          "missing": 26,
+          "correct": 48,
+          "extra": 11,
+          "wrong_piece": 5,
+          "exact": 0
+        },
+        "onnx_reference": {
+          "symbols": "rnbakab.r....n.....c.....c.p...p.p.p..p.......C....C..P.P.P.P.P..................RNBAKABNR",
+          "boards": 1,
+          "correct": 90,
+          "exact": 1
+        },
+        "onnx_centered": {
+          "symbols": "rnbakab.r....n.....c.....c.p...p.p.p..p.......C....C..P.P.P.P.P..................RNBAKABNR",
+          "boards": 1,
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "output/external_trial/play_black.png",
+      "results": {
+        "cchlink_L2": {
+          "symbols": "..a.......c..........................pba.pbp.......................N........R.............",
+          "boards": 1,
+          "missing": 31,
+          "wrong_piece": 1,
+          "correct": 49,
+          "extra": 9,
+          "exact": 0
+        },
+        "onnx_reference": {
+          "symbols": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "boards": 1,
+          "correct": 90,
+          "exact": 1
+        },
+        "onnx_centered": {
+          "symbols": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "boards": 1,
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "output/external_trial/play_red.png",
+      "results": {
+        "cchlink_L2": {
+          "symbols": "....P............b..bPpP.n..p..........................C.....C...RB.P..R.............c....",
+          "boards": 1,
+          "missing": 29,
+          "wrong_piece": 3,
+          "correct": 46,
+          "extra": 12,
+          "exact": 0
+        },
+        "onnx_reference": {
+          "symbols": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "boards": 1,
+          "correct": 90,
+          "exact": 1
+        },
+        "onnx_centered": {
+          "symbols": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "boards": 1,
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "output/external_trial/sparse_ai_mode.png",
+      "results": {
+        "cchlink_L2": {
+          "symbols": ".............R........n............................................N.n.............K......",
+          "boards": 1,
+          "correct": 83,
+          "extra": 3,
+          "wrong_piece": 2,
+          "missing": 2,
+          "exact": 0
+        },
+        "onnx_reference": {
+          "symbols": "......................k........C...................................K........p.............",
+          "boards": 1,
+          "correct": 90,
+          "exact": 1
+        },
+        "onnx_centered": {
+          "symbols": "......................k........C...................................K........p.............",
+          "boards": 1,
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "output/external_trial/two_general.png",
+      "results": {
+        "cchlink_L2": {
+          "symbols": "........b.............k.................c................R..............bP...........P....",
+          "boards": 1,
+          "correct": 83,
+          "extra": 6,
+          "missing": 1,
+          "exact": 0
+        },
+        "onnx_reference": {
+          "symbols": "......................k...........................................K.......................",
+          "boards": 1,
+          "correct": 90,
+          "exact": 1
+        },
+        "onnx_centered": {
+          "symbols": "......................k...........................................K.......................",
+          "boards": 1,
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "output/external_trial/Test_IMG1.png",
+      "results": {
+        "cchlink_L2": {
+          "symbols": "...........n.............n.........................................N.............RNRA.....",
+          "boards": 1,
+          "missing": 26,
+          "correct": 60,
+          "extra": 1,
+          "wrong_piece": 3,
+          "exact": 0
+        },
+        "onnx_reference": {
+          "symbols": "rnbakabnr...........c....c.p.p.p.p.p..................P.P.P.P.P....C..C..........RNBAKABNR",
+          "boards": 1,
+          "correct": 90,
+          "exact": 1
+        },
+        "onnx_centered": {
+          "symbols": "rnbakabnr...........c....c.p.p.p.p.p..................P.P.P.P.P....C..C..........RNBAKABNR",
+          "boards": 1,
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "output/external_trial/Test_IMG2.png",
+      "results": {
+        "cchlink_L2": {
+          "symbols": "........b................b................................A.P..P..............NR.RN.......",
+          "boards": 1,
+          "missing": 24,
+          "wrong_piece": 3,
+          "correct": 60,
+          "extra": 3,
+          "exact": 0
+        },
+        "onnx_reference": {
+          "symbols": "rnbakabnr................c.p.p.C.p.p..................P.c.P.P.P.......C..........RNBAKABNR",
+          "boards": 1,
+          "correct": 90,
+          "exact": 1
+        },
+        "onnx_centered": {
+          "symbols": "rnbakabnr................c.p.p.C.p.p..................P.c.P.P.P.......C..........RNBAKABNR",
+          "boards": 1,
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "output/external_trial/test.jpg",
+      "results": {
+        "cchlink_L2": {
+          "symbols": "......................n.........R......R..............N......................a.......CC...",
+          "boards": 1,
+          "missing": 12,
+          "correct": 73,
+          "wrong_piece": 5,
+          "exact": 0
+        },
+        "onnx_reference": {
+          "symbols": "r..k.ab..............ab...c....CR......R..............P.P.r........B.........p.....BAKA...",
+          "boards": 1,
+          "correct": 90,
+          "exact": 1
+        },
+        "onnx_centered": {
+          "symbols": "r..k.ab..............ab...c....CR......R..............P.P.r........B.........p.....BAKA...",
+          "boards": 1,
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    }
+  ]
+}

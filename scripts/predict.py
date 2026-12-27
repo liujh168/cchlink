@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import cv2
 
+from scripts.inference_args import add_prior_level
 from src.pipeline import Pipeline  # noqa: E402
 
 
@@ -40,6 +41,7 @@ def main():
     parser.add_argument("--verbose", "-v", action="store_true", help="打印详细信息")
     parser.add_argument("--visualize-dir", help="保存原图和校正棋盘可视化结果的目录")
     parser.add_argument("--debug-dir", help="保存完整中间调试产物的目录")
+    add_prior_level(parser)
     args = parser.parse_args()
 
     image = cv2.imread(args.image)
@@ -57,6 +59,7 @@ def main():
             device=args.device,
             backbone=args.backbone,
             model_weights=model_weights,
+            prior_level=args.prior_level,
         )
     except ValueError as error:
         print(f"参数错误: {error}", file=sys.stderr)

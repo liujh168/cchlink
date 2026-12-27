@@ -11,6 +11,7 @@ import cv2
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from scripts.inference_args import add_prior_level
 from src.pipeline import Pipeline  # noqa: E402
 from src.preprocess.board_detector import detect_board  # noqa: E402
 from src.preprocess.perspective import WARP_PAD, warp_board  # noqa: E402
@@ -45,16 +46,27 @@ def evaluate_manifest(
     device: str = "cpu",
     ensemble_models: list[str] | None = None,
     model_weights: list[float] | None = None,
+    prior_level: int = 2,
 ) -> dict:
     model_paths, weights = build_model_config(model, ensemble_models or [], model_weights)
-    pipeline = Pipeline(model_paths, backbone=backbone, device=device, model_weights=weights)
-    rows = list(csv.DictReader(open(manifest, encoding="utf-8-sig")))
+    pipeline = Pipeline(
+        model_paths,
+        backbone=backbone,
+        device=device,
+        model_weights=weights,
+        prior_level=prior_level,
+    )
+    with Path(manifest).open(encoding="utf-8-sig", newline="") as file:
+        rows = list(csv.DictReader(file))
     overall = _empty_metrics()
+    non_initial = _empty_metrics()
     by_style = defaultdict(_empty_metrics)
     results = []
     latencies = []
     for item in rows:
         metrics = [overall, by_style[item.get("style") or "unspecified"]]
+        if item.get("layout_type") and item["layout_type"] != "initial":
+            metrics.append(non_initial)
         for metric in metrics:
             metric["count"] += 1
         path = Path(item["path"])
@@ -113,7 +125,11 @@ def evaluate_manifest(
         "model": model,
         "model_paths": model_paths,
         "model_weights": weights,
+        "prior_level": prior_level,
+        "device": device,
+        "backbone": backbone,
         "overall": finalize(overall),
+        "non_initial": finalize(non_initial),
         "by_style": {style: finalize(metric) for style, metric in sorted(by_style.items())},
         "mean_latency_seconds": sum(latencies) / max(len(latencies), 1),
         "results": results,
@@ -139,6 +155,7 @@ def main():
     parser.add_argument("--backbone", default="mobilenet_v3_small", help="模型骨干网络")
     parser.add_argument("--device", default="cpu", choices=["cpu", "cuda"], help="推理设备")
     parser.add_argument("--json-output", help="保存完整 JSON 报告")
+    add_prior_level(parser)
     args = parser.parse_args()
     report = evaluate_manifest(
         args.model,
@@ -147,6 +164,7 @@ def main():
         args.device,
         ensemble_models=args.ensemble_model,
         model_weights=args.ensemble_weight,
+        prior_level=args.prior_level,
     )
     summary = {key: value for key, value in report.items() if key != "results"}
     print(json.dumps(summary, ensure_ascii=False, indent=2))

@@ -1,6 +1,7 @@
 from types import SimpleNamespace
 
 import numpy as np
+import pytest
 
 from src.fen.fen_builder import EMPTY_IDX
 from src.pipeline import STANDARD_INITIAL_INDICES, Pipeline
@@ -19,6 +20,7 @@ def _pipeline(predictions, confidences):
     pipeline = Pipeline.__new__(Pipeline)
     pipeline.predictor = _Predictor(predictions, confidences)
     pipeline.apply_rules = True
+    pipeline.prior_level = 2
     detection = SimpleNamespace(confidence=0.9, corners=np.zeros((4, 2), dtype=np.float32))
     grid = SimpleNamespace(
         confidence=0.8,
@@ -29,6 +31,72 @@ def _pipeline(predictions, confidences):
     cells = [np.zeros((64, 64, 3), dtype=np.uint8) for _ in range(90)]
     pipeline._extract = lambda image: (detection, grid, board, cells)
     return pipeline
+
+
+@pytest.mark.parametrize("level", [-1, 3, 1.5, True, "0"])
+def test_invalid_prior_level_rejected_before_loading_model(level):
+    with pytest.raises(ValueError, match="prior_level"):
+        Pipeline("unused.pth", prior_level=level)
+
+
+@pytest.mark.parametrize("level", [0, 1, 2, None])
+def test_prior_order_and_default(monkeypatch, level):
+    monkeypatch.setattr("src.pipeline.PiecePredictor", lambda *args, **kwargs: None)
+    pipeline = Pipeline("unused.pth", **({} if level is None else {"prior_level": level}))
+    pipeline._extract = _pipeline([], [])._extract
+    pipeline._predict_cells = lambda *args: ([EMPTY_IDX] * 90, [0.99] * 90, None)
+    general = ["initial_position", "visual_initial_position", "static_position_probability"]
+    specific = [
+        "dense_midgame_alignment",
+        "dense_midgame_home_rank",
+        "dense_midgame_shifted_home_rank",
+        "live_qqchess_home_rank",
+        "live_qqchess_sparse_home_rank",
+        "live_qqchess_red_bottom_sparse_home_rank",
+    ]
+    calls = []
+
+    def record(name):
+        def prior(predictions, confidences, *args):
+            calls.append(name)
+            return predictions, confidences, []
+
+        return prior
+
+    for name in [*general, *specific, "sparse_endgame_identity"]:
+        monkeypatch.setattr(pipeline, f"_apply_{name}_prior", record(name))
+    monkeypatch.setattr(pipeline, "_calibrate_empty_predictions", record("calibration"))
+    pipeline.analyze(None)
+    expected = ["calibration"]
+    if level != 0:
+        expected.extend(general)
+        if level in (2, None):
+            expected.extend(specific)
+        expected.append("sparse_endgame_identity")
+    assert calls == expected
+
+
+@pytest.mark.parametrize(
+    "level, rules, corrected",
+    [(0, True, False), (1, True, True), (2, True, True), (1, False, False)],
+)
+def test_level_zero_keeps_calibration_and_skips_rule_edits(level, rules, corrected):
+    predictions = [EMPTY_IDX] * 90
+    predictions[4], predictions[85], predictions[0], predictions[10] = 7, 0, 0, 3
+    probabilities = np.eye(15)[predictions]
+    probabilities[0, [0, 1]] = [0.1, 0.09]
+    probabilities[10, [3, EMPTY_IDX]] = [0.48, 0.4]
+    pipeline = _pipeline(predictions, probabilities.max(axis=1).tolist())
+    pipeline.predictor.predict_batch_probabilities = lambda cells: probabilities
+    pipeline.prior_level = level
+    pipeline.apply_rules = rules
+
+    result = pipeline.analyze(None)
+
+    assert result.cells[10].raw_prediction == 3
+    assert result.cells[10].prediction == EMPTY_IDX
+    assert result.cells[0].prediction == (EMPTY_IDX if corrected else 0)
+    assert len(result.corrections) == 1 + int(corrected)
 
 
 def test_analyze_normalizes_direction_and_records_corrections():

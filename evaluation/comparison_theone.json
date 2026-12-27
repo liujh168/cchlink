@@ -1,0 +1,1614 @@
+{
+  "totals": {
+    "auto_L0": {
+      "boards": 25,
+      "wrong_piece": 171,
+      "correct": 1835,
+      "exact": 1,
+      "missing": 174,
+      "extra": 70
+    },
+    "auto_L2": {
+      "boards": 25,
+      "correct": 2176,
+      "exact": 19,
+      "missing": 51,
+      "wrong_piece": 16,
+      "extra": 7
+    },
+    "auto_onnx": {
+      "boards": 25,
+      "correct": 2244,
+      "exact": 21,
+      "unknown": 1,
+      "wrong_piece": 1,
+      "missing": 2,
+      "extra": 2
+    },
+    "manual_L0": {
+      "boards": 10,
+      "wrong_piece": 71,
+      "correct": 765,
+      "exact": 0,
+      "missing": 53,
+      "extra": 11
+    },
+    "manual_L2": {
+      "boards": 10,
+      "correct": 814,
+      "exact": 2,
+      "missing": 53,
+      "wrong_piece": 28,
+      "extra": 5
+    },
+    "manual_onnx": {
+      "boards": 10,
+      "correct": 894,
+      "exact": 6,
+      "unknown": 1,
+      "wrong_piece": 1,
+      "missing": 2,
+      "extra": 2
+    }
+  },
+  "images": [
+    {
+      "path": "evaluation/real_images/real_001_wood_initial_red_bottom.jpg",
+      "expected_fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "results": {
+        "auto_L0": {
+          "symbols": "pbpakpppp..........p.....k.p.p.p.p.p..................P.P.A.P.P.C.....C..........RNCAKAKNR",
+          "fen": "pbpakpppp/9/1p5k1/p1p1p1p1p/9/9/P1P1A1P1P/1C5C1/9/RNCAKAKNR",
+          "wrong_piece": 12,
+          "correct": 78,
+          "exact": 0
+        },
+        "auto_L2": {
+          "symbols": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+          "correct": 90,
+          "exact": 1
+        },
+        "auto_onnx": {
+          "symbols": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+          "corners": [
+            [
+              121.419921875,
+              104.2998046875
+            ],
+            [
+              927.103515625,
+              115.6474609375
+            ],
+            [
+              966.8203125,
+              992.25390625
+            ],
+            [
+              90.2138671875,
+              978.0693359375
+            ]
+          ],
+          "raw": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "correct": 90,
+          "exact": 1
+        },
+        "manual_L0": {
+          "symbols": "pbkakabpp..........p.....p.p.p.p.p.p..................P.B.P.A.P.C.....A..........RNCAKAKNR",
+          "fen": "pbkakabpp/9/1p5p1/p1p1p1p1p/9/9/P1B1P1A1P/1C5A1/9/RNCAKAKNR",
+          "wrong_piece": 12,
+          "correct": 78,
+          "exact": 0
+        },
+        "manual_L2": {
+          "symbols": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+          "correct": 90,
+          "exact": 1
+        },
+        "manual_onnx": {
+          "symbols": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+          "corners": [
+            [
+              127.35832977294922,
+              106.51667022705078
+            ],
+            [
+              935.4249877929688,
+              116.19999694824219
+            ],
+            [
+              970.558349609375,
+              987.7000122070312
+            ],
+            [
+              70.26667022705078,
+              978.0166625976562
+            ]
+          ],
+          "raw": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "evaluation/real_images/real_002_wood_initial_red_top.jpeg",
+      "expected_fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "results": {
+        "auto_L0": {
+          "symbols": "...b..n......bn.....b...bb....b....b.....b........P...R..........RR..b......N...n.k.......",
+          "fen": "3b2n2/4bn3/2b3bb1/3b4b/5b3/5P3/R8/2RR2b2/4N3n/1k7",
+          "missing": 26,
+          "wrong_piece": 6,
+          "correct": 46,
+          "extra": 12,
+          "exact": 0
+        },
+        "auto_L2": {
+          "symbols": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+          "correct": 90,
+          "exact": 1
+        },
+        "auto_onnx": {
+          "symbols": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+          "corners": [
+            [
+              395.8447265625,
+              597.63671875
+            ],
+            [
+              17.5732421875,
+              418.92578125
+            ],
+            [
+              220.1123046875,
+              141.923828125
+            ],
+            [
+              516.474609375,
+              214.8974609375
+            ]
+          ],
+          "raw": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "evaluation/real_images/real_003_plastic_initial_red_top.jpg",
+      "expected_fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "results": {
+        "auto_L0": {
+          "symbols": "ppkaka.b...........p.....p.p.p.p.p.p..................P.P.P.A.A.C.....R..........RNCAKAKNR",
+          "fen": "ppkaka1b1/9/1p5p1/p1p1p1p1p/9/9/P1P1P1A1A/1C5R1/9/RNCAKAKNR",
+          "wrong_piece": 11,
+          "correct": 77,
+          "missing": 2,
+          "exact": 0
+        },
+        "auto_L2": {
+          "symbols": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+          "correct": 90,
+          "exact": 1
+        },
+        "auto_onnx": {
+          "symbols": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+          "corners": [
+            [
+              981.357421875,
+              1023.4716796875
+            ],
+            [
+              101.4990234375,
+              1017.4658203125
+            ],
+            [
+              89.4873046875,
+              92.5634765625
+            ],
+            [
+              969.345703125,
+              92.5634765625
+            ]
+          ],
+          "raw": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "evaluation/real_images/real_004_screen_initial_red_bottom.png",
+      "expected_fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "results": {
+        "auto_L0": {
+          "symbols": "pncak.kn...........................................A..P.N.N...N.N.....N.....A....NNNPKARNR",
+          "fen": "pncak1kn1/9/9/9/9/6A2/P1N1N3N/1N5N1/4A4/NNNPKARNR",
+          "wrong_piece": 12,
+          "correct": 66,
+          "missing": 10,
+          "extra": 2,
+          "exact": 0
+        },
+        "auto_L2": {
+          "symbols": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+          "correct": 90,
+          "exact": 1
+        },
+        "auto_onnx": {
+          "symbols": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+          "corners": [
+            [
+              148.046875,
+              128.515625
+            ],
+            [
+              675.390625,
+              124.609375
+            ],
+            [
+              771.09375,
+              669.53125
+            ],
+            [
+              28.90625,
+              663.671875
+            ]
+          ],
+          "raw": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "evaluation/real_images/real_005_wood_opening_red_bottom.jpg",
+      "expected_fen": "rnbakabr1/9/1c4nc1/p1p1p2Rp/6p2/9/P1P1P1P1P/1C2C1N2/9/RNBAKAB2",
+      "results": {
+        "auto_L0": {
+          "symbols": "pp.ak..............p....bp.p.p.p..Rp......p...........P.P.P.P.A.C..C.N...........RNCAKAC..",
+          "fen": "pp1ak4/9/1p4bp1/p1p1p2Rp/6p2/9/P1P1P1P1A/1C2C1N2/9/RNCAKAC2",
+          "wrong_piece": 8,
+          "missing": 4,
+          "correct": 78,
+          "exact": 0
+        },
+        "auto_L2": {
+          "symbols": "...ak..............p....b....p.p..Rp......p...........P.P.P.P........N...........RNCAKAC..",
+          "fen": "3ak4/9/1p4b2/2p1p2Rp/6p2/9/P1P1P1P2/6N2/9/RNCAKAC2",
+          "missing": 11,
+          "correct": 75,
+          "wrong_piece": 4,
+          "exact": 0
+        },
+        "auto_onnx": {
+          "symbols": "rnbakabr...........c....nc.p.p.p..Rp......p...........P.P.P.P.P.C..C.N...........RNBAKAB..",
+          "fen": "rnbakabr1/9/1c4nc1/p1p1p2Rp/6p2/9/P1P1P1P1P/1C2C1N2/9/RNBAKAB2",
+          "corners": [
+            [
+              1014.1513671875,
+              1136.556640625
+            ],
+            [
+              91.6171875,
+              1174.73046875
+            ],
+            [
+              47.0810546875,
+              207.66015625
+            ],
+            [
+              950.5283203125,
+              144.037109375
+            ]
+          ],
+          "raw": "rnbakabr...........c....nc.p.p.p..Rp......p...........P.P.P.P.P.C..C.N...........RNBAKAB..",
+          "correct": 90,
+          "exact": 1
+        },
+        "manual_L0": {
+          "symbols": "pbpakapp...........p....bp.p.p.p..Rp......p...........P.A.P.P.A.C..C.K...........RNCACAC..",
+          "fen": "pbpakapp1/9/1p4bp1/p1p1p2Rp/6p2/9/P1A1P1P1A/1C2C1K2/9/RNCACAC2",
+          "wrong_piece": 14,
+          "correct": 76,
+          "exact": 0
+        },
+        "manual_L2": {
+          "symbols": ".b.aka..................b..p.p.p..Rp......p...........P...P.P...C................RNCA.A...",
+          "fen": "1b1aka3/9/6b2/p1p1p2Rp/6p2/9/P3P1P2/1C7/9/RNCA1A3",
+          "missing": 12,
+          "wrong_piece": 3,
+          "correct": 75,
+          "exact": 0
+        },
+        "manual_onnx": {
+          "symbols": "rnbakabr...........c....nc.p.p.p..Rp......p...........P.P.P.P.P.C..C.N...........RNBAKAB..",
+          "fen": "rnbakabr1/9/1c4nc1/p1p1p2Rp/6p2/9/P1P1P1P1P/1C2C1N2/9/RNBAKAB2",
+          "corners": [
+            [
+              1018.6624755859375,
+              1134.69580078125
+            ],
+            [
+              89.75,
+              1194.4166259765625
+            ],
+            [
+              40.38750076293945,
+              200.87916564941406
+            ],
+            [
+              960.3250122070312,
+              157.44583129882812
+            ]
+          ],
+          "raw": "rnbakabr...........c....nc.p.p.p..Rp......p...........P.P.P.P.P.C..C.N...........RNBAKAB..",
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "evaluation/real_images/real_006_wood_endgame_red_bottom.jpg",
+      "expected_fen": "4ka3/9/9/9/9/9/9/4N4/9/4K4",
+      "results": {
+        "auto_L0": {
+          "symbols": "....kp.............................................................C.................P....",
+          "fen": "4kp3/9/9/9/9/9/9/4C4/9/4P4",
+          "correct": 87,
+          "wrong_piece": 3,
+          "exact": 0
+        },
+        "auto_L2": {
+          "symbols": "....ka.............................................................N.................K....",
+          "fen": "4ka3/9/9/9/9/9/9/4N4/9/4K4",
+          "correct": 90,
+          "exact": 1
+        },
+        "auto_onnx": {
+          "symbols": "....ka.............................................................N.................K....",
+          "fen": "4ka3/9/9/9/9/9/9/4N4/9/4K4",
+          "corners": [
+            [
+              99.859375,
+              228.75
+            ],
+            [
+              1001.1875,
+              228.75
+            ],
+            [
+              1010.9140625,
+              1188.4375
+            ],
+            [
+              96.6171875,
+              1194.921875
+            ]
+          ],
+          "raw": "....ka.............................................................N.................K....",
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "evaluation/real_images/real_007_wood_initial_red_bottom.jpg",
+      "expected_fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "results": {
+        "auto_L0": {
+          "symbols": ".p.aN........R........................................P.P.P.P.P.R.....B..AA.A.AP...KAKAKNA",
+          "fen": "1p1aN4/4R4/9/9/9/9/P1P1P1P1P/1R5B1/1AA1A1AP1/2KAKAKNA",
+          "missing": 15,
+          "wrong_piece": 7,
+          "correct": 62,
+          "extra": 6,
+          "exact": 0
+        },
+        "auto_L2": {
+          "symbols": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+          "correct": 90,
+          "exact": 1
+        },
+        "auto_onnx": {
+          "symbols": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+          "corners": [
+            [
+              91.7578125,
+              121.3125
+            ],
+            [
+              901.23046875,
+              108.12890625
+            ],
+            [
+              922.32421875,
+              996.703125
+            ],
+            [
+              97.03125,
+              994.06640625
+            ]
+          ],
+          "raw": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "evaluation/real_images/real_008_plastic_midgame_red_bottom.jpg",
+      "expected_fen": "1rbak4/4a4/1cn1b4/p1p1p3p/9/2P3p2/P1N5P/4C1nC1/3RK4/1RBA1rBc1",
+      "results": {
+        "auto_L0": {
+          "symbols": "...............................................R......R.......R....N..R............RR..P..",
+          "fen": "9/9/9/9/9/2R6/R7R/4N2R1/9/2RR2P2",
+          "correct": 62,
+          "missing": 20,
+          "wrong_piece": 8,
+          "exact": 0
+        },
+        "auto_L2": {
+          "symbols": "...............................................R......R............N...................P..",
+          "fen": "9/9/9/9/9/2R6/R8/4N4/9/6P2",
+          "correct": 62,
+          "missing": 24,
+          "wrong_piece": 4,
+          "exact": 0
+        },
+        "auto_onnx": {
+          "symbols": ".rbak........a.....cn.b....p.p.p...p...........P...p..P.N.....P....C.nC....RK.....RBA.rBc.",
+          "fen": "1rbak4/4a4/1cn1b4/p1p1p3p/9/2P3p2/P1N5P/4C1nC1/3RK4/1RBA1rBc1",
+          "corners": [
+            [
+              84.482421875,
+              90.73681640625
+            ],
+            [
+              785.068359375,
+              139.6748046875
+            ],
+            [
+              785.068359375,
+              873.74462890625
+            ],
+            [
+              87.05810546875,
+              920.10693359375
+            ]
+          ],
+          "raw": ".rbak........a.....cn.b....p.p.p...p...........P...p..P.N.....P....C.nC....RK.....RBA.rBc.",
+          "correct": 90,
+          "exact": 1
+        },
+        "manual_L0": {
+          "symbols": ".....................................R.P............................................R.....",
+          "fen": "9/9/9/9/1R1P5/9/9/9/9/3R5",
+          "correct": 60,
+          "missing": 27,
+          "extra": 2,
+          "wrong_piece": 1,
+          "exact": 0
+        },
+        "manual_L2": {
+          "symbols": ".....................................R.P............................................K.....",
+          "fen": "9/9/9/9/1R1P5/9/9/9/9/3K5",
+          "correct": 60,
+          "missing": 27,
+          "extra": 2,
+          "wrong_piece": 1,
+          "exact": 0
+        },
+        "manual_onnx": {
+          "symbols": ".rbak........a.....cn.b....p.p.p...p...........P...p..P.N.....P....C.nC....RK.....RBA.rBc.",
+          "fen": "1rbak4/4a4/1cn1b4/p1p1p3p/9/2P3p2/P1N5P/4C1nC1/3RK4/1RBA1rBc1",
+          "corners": [
+            [
+              52.875,
+              184.625
+            ],
+            [
+              757.875,
+              131.875
+            ],
+            [
+              764.9249877929688,
+              958.2916870117188
+            ],
+            [
+              52.875,
+              914.3333129882812
+            ]
+          ],
+          "raw": ".rbak........a.....cn.b....p.p.p...p...........P...p..P.N.....P....C.nC....RK.....RBA.rBc.",
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "evaluation/real_images/real_009_wood_initial_red_top.png",
+      "expected_fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "results": {
+        "auto_L0": {
+          "symbols": "......n.............RNRR.........N.N...N.N..N........N........R........N........N.........",
+          "fen": "6n2/9/2RNRR3/6N1N/3N1N2N/8N/8R/8N/8N/9",
+          "missing": 28,
+          "wrong_piece": 4,
+          "correct": 48,
+          "extra": 10,
+          "exact": 0
+        },
+        "auto_L2": {
+          "symbols": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+          "correct": 90,
+          "exact": 1
+        },
+        "auto_onnx": {
+          "symbols": "rnbakabnx..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "fen": null,
+          "corners": [
+            [
+              506.25,
+              610.9375
+            ],
+            [
+              2.34375,
+              372.65625
+            ],
+            [
+              330.46875,
+              13.28125
+            ],
+            [
+              752.34375,
+              165.625
+            ]
+          ],
+          "raw": "rnbakabnx..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "correct": 89,
+          "unknown": 1,
+          "exact": 0
+        },
+        "manual_L0": {
+          "symbols": ".................N........N.................N........NP.P.P.P.P.C.....CN........RRRRARRRRR",
+          "fen": "9/8N/8N/9/8N/8N/P1P1P1P1P/1C5CN/8R/RRRARRRRR",
+          "missing": 16,
+          "correct": 62,
+          "extra": 6,
+          "wrong_piece": 6,
+          "exact": 0
+        },
+        "manual_L2": {
+          "symbols": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+          "correct": 90,
+          "exact": 1
+        },
+        "manual_onnx": {
+          "symbols": "rnbakabnx..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "fen": null,
+          "corners": [
+            [
+              486.6666564941406,
+              586.25
+            ],
+            [
+              -23.33333396911621,
+              367.5
+            ],
+            [
+              313.3333435058594,
+              8.75
+            ],
+            [
+              750.0,
+              157.5
+            ]
+          ],
+          "raw": "rnbakabnx..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "correct": 89,
+          "unknown": 1,
+          "exact": 0
+        }
+      }
+    },
+    {
+      "path": "evaluation/real_images/real_010_unknown_initial_red_bottom.jpg",
+      "expected_fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "results": {
+        "auto_L0": {
+          "symbols": "...a.a.b.....................................P.P.P.P.P.A................RRRARPRNN.p.....a.",
+          "fen": "3a1a1b1/9/9/9/9/P1P1P1P1P/1A7/9/RRRARPRNN/1p5a1",
+          "missing": 27,
+          "correct": 45,
+          "wrong_piece": 3,
+          "extra": 15,
+          "exact": 0
+        },
+        "auto_L2": {
+          "symbols": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+          "correct": 90,
+          "exact": 1
+        },
+        "auto_onnx": {
+          "symbols": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+          "corners": [
+            [
+              54.84375,
+              56.98046875
+            ],
+            [
+              985.60546875,
+              80.7109375
+            ],
+            [
+              993.515625,
+              935.0078125
+            ],
+            [
+              41.66015625,
+              958.73828125
+            ]
+          ],
+          "raw": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "evaluation/real_images/real_011_screen_endgame_red_bottom_01.png",
+      "expected_fen": "3aka3/9/9/2p4N1/2r6/2B6/9/3A5/4A4/1C3K3",
+      "results": {
+        "auto_L0": {
+          "symbols": "....k.............................N............C..................A.........A.....B...K...",
+          "fen": "4k4/9/9/7N1/9/2C6/9/3A5/4A4/1B3K3",
+          "correct": 84,
+          "missing": 4,
+          "wrong_piece": 2,
+          "exact": 0
+        },
+        "auto_L2": {
+          "symbols": "....k.............................N............C..................A.........A.....B...K...",
+          "fen": "4k4/9/9/7N1/9/2C6/9/3A5/4A4/1B3K3",
+          "correct": 84,
+          "missing": 4,
+          "wrong_piece": 2,
+          "exact": 0
+        },
+        "auto_onnx": {
+          "symbols": "...aka.......................p....N...r........B..................A.........A.....C...K...",
+          "fen": "3aka3/9/9/2p4N1/2r6/2B6/9/3A5/4A4/1C3K3",
+          "corners": [
+            [
+              26.5087890625,
+              36.1865234375
+            ],
+            [
+              512.0068359375,
+              34.697265625
+            ],
+            [
+              510.517578125,
+              567.8515625
+            ],
+            [
+              33.955078125,
+              572.3193359375
+            ]
+          ],
+          "raw": "...aka.......................p....N...r........B..................A.........A.....C...K...",
+          "correct": 90,
+          "exact": 1
+        },
+        "manual_L0": {
+          "symbols": "...ak.............................N............C..................A.........A.....R...K...",
+          "fen": "3ak4/9/9/7N1/9/2C6/9/3A5/4A4/1R3K3",
+          "correct": 85,
+          "missing": 3,
+          "wrong_piece": 2,
+          "exact": 0
+        },
+        "manual_L2": {
+          "symbols": "...ak.............................N............C..................A.........A.....R...K...",
+          "fen": "3ak4/9/9/7N1/9/2C6/9/3A5/4A4/1R3K3",
+          "correct": 85,
+          "missing": 3,
+          "wrong_piece": 2,
+          "exact": 0
+        },
+        "manual_onnx": {
+          "symbols": "...aka.......................p....N...r........B..................A.........A.....C...K...",
+          "fen": "3aka3/9/9/2p4N1/2r6/2B6/9/3A5/4A4/1C3K3",
+          "corners": [
+            [
+              24.75,
+              35.58333206176758
+            ],
+            [
+              513.0,
+              33.04166793823242
+            ],
+            [
+              513.0,
+              569.3333129882812
+            ],
+            [
+              33.75,
+              574.4166870117188
+            ]
+          ],
+          "raw": "...aka.......................p....N...r........B..................A.........A.....C...K...",
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "evaluation/real_images/real_012_screen_endgame_red_bottom_02.png",
+      "expected_fen": "3k1a3/4a4/9/9/9/9/9/3p5/4C4/3KCRR2",
+      "results": {
+        "auto_L0": {
+          "symbols": ".....p.............R..........n....................................N.......nCp............",
+          "fen": "5p3/9/1R7/3n5/9/9/9/4N4/3nCp3/9",
+          "correct": 77,
+          "missing": 7,
+          "wrong_piece": 1,
+          "extra": 5,
+          "exact": 0
+        },
+        "auto_L2": {
+          "symbols": ".....p.............R..........n....................................N.......nCp............",
+          "fen": "5p3/9/1R7/3n5/9/9/9/4N4/3nCp3/9",
+          "correct": 77,
+          "missing": 7,
+          "wrong_piece": 1,
+          "extra": 5,
+          "exact": 0
+        },
+        "auto_onnx": {
+          "symbols": "...k.a.......a....................................................p.........C.......KCRr..",
+          "fen": "3k1a3/4a4/9/9/9/9/9/3p5/4C4/3KCRr2",
+          "corners": [
+            [
+              88.568359375,
+              43.2421875
+            ],
+            [
+              488.03125,
+              34.013671875
+            ],
+            [
+              559.22265625,
+              426.884765625
+            ],
+            [
+              4.193359375,
+              430.83984375
+            ]
+          ],
+          "raw": "...k.a.......a....................................................p.........C.......KCRr..",
+          "correct": 89,
+          "wrong_piece": 1,
+          "exact": 0
+        },
+        "manual_L0": {
+          "symbols": "...n.p.......p....................................................a.........b.......nCPp..",
+          "fen": "3n1p3/4p4/9/9/9/9/9/3a5/4b4/3nCPp2",
+          "correct": 82,
+          "wrong_piece": 8,
+          "exact": 0
+        },
+        "manual_L2": {
+          "symbols": "...n.p.......a....................................................a.........b.......nCPp..",
+          "fen": "3n1p3/4a4/9/9/9/9/9/3a5/4b4/3nCPp2",
+          "correct": 83,
+          "wrong_piece": 7,
+          "exact": 0
+        },
+        "manual_onnx": {
+          "symbols": "...k.a.......a....................................................p.........C.......KCRr..",
+          "fen": "3k1a3/4a4/9/9/9/9/9/3p5/4C4/3KCRr2",
+          "corners": [
+            [
+              90.0,
+              44.79999923706055
+            ],
+            [
+              492.75,
+              34.13333511352539
+            ],
+            [
+              569.25,
+              420.26666259765625
+            ],
+            [
+              -6.75,
+              433.0666809082031
+            ]
+          ],
+          "raw": "...k.a.......a....................................................p.........C.......KCRr..",
+          "correct": 89,
+          "wrong_piece": 1,
+          "exact": 0
+        }
+      }
+    },
+    {
+      "path": "evaluation/real_images/real_013_screen_endgame_red_bottom_03.png",
+      "expected_fen": "4k4/C4R3/9/9/9/5R2P/4r4/4B3B/4p2r1/5K3",
+      "results": {
+        "auto_L0": {
+          "symbols": "n...k....R....R...................................R..P....p........C...K....p..pk.....C...",
+          "fen": "n3k4/R4R3/9/9/9/5R2P/4p4/4C3K/4p2pk/5C3",
+          "extra": 2,
+          "correct": 82,
+          "wrong_piece": 6,
+          "exact": 0
+        },
+        "auto_L2": {
+          "symbols": "n...k.........R...................................R..P....p........C........p..p......C...",
+          "fen": "n3k4/5R3/9/9/9/5R2P/4p4/4C4/4p2p1/5C3",
+          "extra": 1,
+          "correct": 83,
+          "missing": 2,
+          "wrong_piece": 4,
+          "exact": 0
+        },
+        "auto_onnx": {
+          "symbols": "....k....C....R...................................R..P....r........B...B....p..r......K...",
+          "fen": "4k4/C4R3/9/9/9/5R2P/4r4/4B3B/4p2r1/5K3",
+          "corners": [
+            [
+              43.2421875,
+              14.23828125
+            ],
+            [
+              494.12109375,
+              20.830078125
+            ],
+            [
+              502.03125,
+              509.94140625
+            ],
+            [
+              35.33203125,
+              507.3046875
+            ]
+          ],
+          "raw": "....k....C....R...................................R..P....r........B...B....p..r......K...",
+          "correct": 90,
+          "exact": 1
+        },
+        "manual_L0": {
+          "symbols": "....k....N....N...................................R..P....p........K...C....p..p......C...",
+          "fen": "4k4/N4N3/9/9/9/5R2P/4p4/4K3C/4p2p1/5C3",
+          "correct": 83,
+          "wrong_piece": 7,
+          "exact": 0
+        },
+        "manual_L2": {
+          "symbols": "....k....N....N...................................R..P....p........K...C....p..p......C...",
+          "fen": "4k4/N4N3/9/9/9/5R2P/4p4/4K3C/4p2p1/5C3",
+          "correct": 83,
+          "wrong_piece": 7,
+          "exact": 0
+        },
+        "manual_onnx": {
+          "symbols": "....k....C....R...................................R..P....r........B...B....p..r......K...",
+          "fen": "4k4/C4R3/9/9/9/5R2P/4r4/4B3B/4p2r1/5K3",
+          "corners": [
+            [
+              47.25,
+              20.25
+            ],
+            [
+              492.75,
+              20.25
+            ],
+            [
+              495.0,
+              508.5
+            ],
+            [
+              45.0,
+              508.5
+            ]
+          ],
+          "raw": "....k....C....R...................................R..P....r........B...B....p..r......K...",
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "evaluation/real_images/real_014_screen_endgame_red_bottom_04.png",
+      "expected_fen": "9/4aR3/3k1a2b/9/6b2/9/9/9/9/4K4",
+      "results": {
+        "auto_L0": {
+          "symbols": ".............aR......k.a..p...............p..........................................K....",
+          "fen": "9/4aR3/3k1a2p/9/6p2/9/9/9/9/4K4",
+          "correct": 88,
+          "wrong_piece": 2,
+          "exact": 0
+        },
+        "auto_L2": {
+          "symbols": ".............aR......k.a..b...............b..........................................K....",
+          "fen": "9/4aR3/3k1a2b/9/6b2/9/9/9/9/4K4",
+          "correct": 90,
+          "exact": 1
+        },
+        "auto_onnx": {
+          "symbols": ".............aR......k.a..b...............b..........................................K....",
+          "fen": "9/4aR3/3k1a2b/9/6b2/9/9/9/9/4K4",
+          "corners": [
+            [
+              37.72998046875,
+              37.47802734375
+            ],
+            [
+              501.3115234375,
+              37.47802734375
+            ],
+            [
+              502.77392578125,
+              563.94287109375
+            ],
+            [
+              37.72998046875,
+              562.48046875
+            ]
+          ],
+          "raw": ".............aR......k.a..b...............b..........................................K....",
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "evaluation/real_images/real_015_screen_endgame_red_top_01.png",
+      "expected_fen": "4k4/5R1C1/5R3/9/9/9/9/9/4r1r2/5K3",
+      "results": {
+        "auto_L0": {
+          "symbols": "....k.........R.C......R....................................................r.r.......K...",
+          "fen": "4k4/5R1C1/5R3/9/9/9/9/9/4r1r2/5K3",
+          "correct": 90,
+          "exact": 1
+        },
+        "auto_L2": {
+          "symbols": "....k.........R.C......R....................................................r.r.......K...",
+          "fen": "4k4/5R1C1/5R3/9/9/9/9/9/4r1r2/5K3",
+          "correct": 90,
+          "exact": 1
+        },
+        "auto_onnx": {
+          "symbols": "....k.........R.C......R....................................................r.r.......K...",
+          "fen": "4k4/5R1C1/5R3/9/9/9/9/9/4r1r2/5K3",
+          "corners": [
+            [
+              500.96875,
+              590.3125
+            ],
+            [
+              31.7109375,
+              588.7109375
+            ],
+            [
+              31.7109375,
+              53.7890625
+            ],
+            [
+              502.5703125,
+              52.1875
+            ]
+          ],
+          "raw": "....k.........R.C......R....................................................r.r.......K...",
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "evaluation/real_images/real_016_screen_endgame_red_top_02.png",
+      "expected_fen": "4k4/9/9/p8/8p/9/8P/5A3/4A4/r3K4",
+      "results": {
+        "auto_L0": {
+          "symbols": ".............k................................................P.....A.......P....p...N....",
+          "fen": "9/4k4/9/9/9/9/8P/5A3/4P4/p3N4",
+          "correct": 83,
+          "missing": 3,
+          "extra": 1,
+          "wrong_piece": 3,
+          "exact": 0
+        },
+        "auto_L2": {
+          "symbols": ".............k................................................P.....A.......A....p...K....",
+          "fen": "9/4k4/9/9/9/9/8P/5A3/4A4/p3K4",
+          "correct": 85,
+          "missing": 3,
+          "extra": 1,
+          "wrong_piece": 1,
+          "exact": 0
+        },
+        "auto_onnx": {
+          "symbols": ".............k.............p................p.................P.....A.......A....r...K....",
+          "fen": "9/4k4/9/p8/8p/9/8P/5A3/4A4/r3K4",
+          "corners": [
+            [
+              876.77734375,
+              937.3203125
+            ],
+            [
+              79.70703125,
+              937.3203125
+            ],
+            [
+              108.173828125,
+              36.734375
+            ],
+            [
+              897.48046875,
+              109.1953125
+            ]
+          ],
+          "raw": ".............k.............p................p.................P.....A.......A....r...K....",
+          "correct": 88,
+          "missing": 1,
+          "extra": 1,
+          "exact": 0
+        },
+        "manual_L0": {
+          "symbols": ".............k..............................p.................C.....A.......P....p...N....",
+          "fen": "9/4k4/9/9/8p/9/8C/5A3/4P4/p3N4",
+          "correct": 83,
+          "missing": 2,
+          "extra": 1,
+          "wrong_piece": 4,
+          "exact": 0
+        },
+        "manual_L2": {
+          "symbols": ".............k..............................p.................C.....A.......P....p...N....",
+          "fen": "9/4k4/9/9/8p/9/8C/5A3/4P4/p3N4",
+          "correct": 83,
+          "missing": 2,
+          "extra": 1,
+          "wrong_piece": 4,
+          "exact": 0
+        },
+        "manual_onnx": {
+          "symbols": ".............k.............p................p.................P.....A.......A....r...K....",
+          "fen": "9/4k4/9/p8/8p/9/8P/5A3/4A4/r3K4",
+          "corners": [
+            [
+              887.9916381835938,
+              940.75
+            ],
+            [
+              78.58333587646484,
+              945.1666870117188
+            ],
+            [
+              110.01667022705078,
+              35.33333206176758
+            ],
+            [
+              903.7083129882812,
+              110.41666412353516
+            ]
+          ],
+          "raw": ".............k.............p................p.................P.....A.......A....r...K....",
+          "correct": 88,
+          "missing": 1,
+          "extra": 1,
+          "exact": 0
+        }
+      }
+    },
+    {
+      "path": "evaluation/real_images/real_017_wood_initial_red_top.jpg",
+      "expected_fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "results": {
+        "auto_L0": {
+          "symbols": "....cn..c...............p.cc.......bc........NRP......R......n..cNN.RR......PN..N.....n...",
+          "fen": "4cn2c/9/6p1c/c7b/c8/NRP6/R6n1/1cNN1RR2/4PN2N/5n3",
+          "missing": 24,
+          "wrong_piece": 8,
+          "correct": 44,
+          "extra": 14,
+          "exact": 0
+        },
+        "auto_L2": {
+          "symbols": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+          "correct": 90,
+          "exact": 1
+        },
+        "auto_onnx": {
+          "symbols": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+          "corners": [
+            [
+              503.515625,
+              702.734375
+            ],
+            [
+              -0.390625,
+              480.078125
+            ],
+            [
+              327.734375,
+              112.890625
+            ],
+            [
+              751.5625,
+              265.234375
+            ]
+          ],
+          "raw": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "evaluation/real_images/real_018_plastic_empty_unknown.png",
+      "expected_fen": "9/9/9/9/9/9/9/9/9/9",
+      "results": {
+        "auto_L0": {
+          "symbols": "................................................K.........................................",
+          "fen": "9/9/9/9/9/3K5/9/9/9/9",
+          "correct": 89,
+          "extra": 1,
+          "exact": 0
+        },
+        "auto_L2": {
+          "symbols": "..........................................................................................",
+          "fen": "9/9/9/9/9/9/9/9/9/9",
+          "correct": 90,
+          "exact": 1
+        },
+        "auto_onnx": {
+          "symbols": "..........................................................................................",
+          "fen": "9/9/9/9/9/9/9/9/9/9",
+          "corners": [
+            [
+              125.5224609375,
+              177.154296875
+            ],
+            [
+              906.2841796875,
+              159.13671875
+            ],
+            [
+              984.3603515625,
+              1014.9716796875
+            ],
+            [
+              68.466796875,
+              1035.9921875
+            ]
+          ],
+          "raw": "..........................................................................................",
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "evaluation/real_images/real_019_screen_midgame_red_top.png",
+      "expected_fen": "3ak1b2/4a4/C3b3n/p3p1p1N/1r6P/P5P2/1nc2c3/1RN1B1Cr1/4A4/2BAK1R2",
+      "results": {
+        "auto_L0": {
+          "symbols": "...pn.b..C...p........b...n........R.p......PP.....P...nn..c....RN.R.Cr.....A......RAR.R..",
+          "fen": "3pn1b2/C3p4/4b3n/8R/1p6P/P5P2/1nn2c3/1RN1R1Cr1/4A4/2RAR1R2",
+          "correct": 76,
+          "wrong_piece": 9,
+          "extra": 1,
+          "missing": 4,
+          "exact": 0
+        },
+        "auto_L2": {
+          "symbols": "...ak.b......a....C...b...np...p.p.N.r......PP.....P...nc..c....RN.B.Cr.....A......BAK.R..",
+          "fen": "3ak1b2/4a4/C3b3n/p3p1p1N/1r6P/P5P2/1nc2c3/1RN1B1Cr1/4A4/2BAK1R2",
+          "correct": 90,
+          "exact": 1
+        },
+        "auto_onnx": {
+          "symbols": "...ak.b..C...a........b...np...p.p.N.r......PP.....P...nc..c....RN.B.Cr.....A......BAK.R..",
+          "fen": "3ak1b2/C3a4/4b3n/p3p1p1N/1r6P/P5P2/1nc2c3/1RN1B1Cr1/4A4/2BAK1R2",
+          "corners": [
+            [
+              716.8154296875,
+              809.89306640625
+            ],
+            [
+              60.27978515625,
+              807.556640625
+            ],
+            [
+              62.6162109375,
+              73.9189453125
+            ],
+            [
+              719.15185546875,
+              73.9189453125
+            ]
+          ],
+          "raw": "...ak.b..C...a........b...np...p.p.N.r......PP.....P...nc..c....RN.B.Cr.....A......BAK.R..",
+          "correct": 88,
+          "extra": 1,
+          "missing": 1,
+          "exact": 0
+        },
+        "manual_L0": {
+          "symbols": "...p..b..C...p........b...n........N.r......PP.....P...nn..c....RN.R.Cr.....A......RAC.R..",
+          "fen": "3p2b2/C3p4/4b3n/8N/1r6P/P5P2/1nn2c3/1RN1R1Cr1/4A4/2RAC1R2",
+          "correct": 78,
+          "wrong_piece": 6,
+          "missing": 5,
+          "extra": 1,
+          "exact": 0
+        },
+        "manual_L2": {
+          "symbols": "...pk.b..C...a........b...np...p.p.N.r......PP.....P...nc..c....RN.B.Cr.....A......BAK.R..",
+          "fen": "3pk1b2/C3a4/4b3n/p3p1p1N/1r6P/P5P2/1nc2c3/1RN1B1Cr1/4A4/2BAK1R2",
+          "correct": 87,
+          "wrong_piece": 1,
+          "extra": 1,
+          "missing": 1,
+          "exact": 0
+        },
+        "manual_onnx": {
+          "symbols": "...ak.b..C...a........b...np...p.p.N.r......PP.....P...nc..c....RN.B.Cr.....A......BAK.R..",
+          "fen": "3ak1b2/C3a4/4b3n/p3p1p1N/1r6P/P5P2/1nc2c3/1RN1B1Cr1/4A4/2BAK1R2",
+          "corners": [
+            [
+              712.7249755859375,
+              809.4625244140625
+            ],
+            [
+              64.5,
+              809.4625244140625
+            ],
+            [
+              64.5,
+              71.7750015258789
+            ],
+            [
+              712.7249755859375,
+              71.7750015258789
+            ]
+          ],
+          "raw": "...ak.b..C...a........b...np...p.p.N.r......PP.....P...nc..c....RN.B.Cr.....A......BAK.R..",
+          "correct": 88,
+          "extra": 1,
+          "missing": 1,
+          "exact": 0
+        }
+      }
+    },
+    {
+      "path": "evaluation/real_images/real_020_screen_initial_red_top.png",
+      "expected_fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+      "results": {
+        "auto_L0": {
+          "symbols": "rnbpnpbnr..........n.....n.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNCPCPCNR",
+          "fen": "rnbpnpbnr/9/1n5n1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNCPCPCNR",
+          "correct": 80,
+          "wrong_piece": 10,
+          "exact": 0
+        },
+        "auto_L2": {
+          "symbols": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+          "correct": 90,
+          "exact": 1
+        },
+        "auto_onnx": {
+          "symbols": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "fen": "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR",
+          "corners": [
+            [
+              747.99609375,
+              819.126953125
+            ],
+            [
+              61.01611328125,
+              816.93212890625
+            ],
+            [
+              63.2109375,
+              55.328125
+            ],
+            [
+              747.99609375,
+              53.13330078125
+            ]
+          ],
+          "raw": "rnbakabnr..........c.....c.p.p.p.p.p..................P.P.P.P.P.C.....C..........RNBAKABNR",
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "evaluation/real_images/real_021_screen_midgame_red_top.png",
+      "expected_fen": "1rbaka2r/9/2n1b1nc1/p3p1p1p/2p6/2P3PC1/Pc2P3P/2N1C1N2/9/1RBAKAB1R",
+      "results": {
+        "auto_L0": {
+          "symbols": ".rrprp..r...........n.b.nn.p...p.p.p..p........P...PC.Pp..P...P..N.C.N............NCPCPC.R",
+          "fen": "1rrprp2r/9/2n1b1nn1/p3p1p1p/2p6/2P3PC1/Pp2P3P/2N1C1N2/9/1NCPCPC1R",
+          "correct": 78,
+          "wrong_piece": 12,
+          "exact": 0
+        },
+        "auto_L2": {
+          "symbols": ".rbaka..r...........n.b.nc.p...p.p.p..p........P...PC.Pc..P...P..N.C.N............RBAKAB.R",
+          "fen": "1rbaka2r/9/2n1b1nc1/p3p1p1p/2p6/2P3PC1/Pc2P3P/2N1C1N2/9/1RBAKAB1R",
+          "correct": 90,
+          "exact": 1
+        },
+        "auto_onnx": {
+          "symbols": ".rbaka..r...........n.b.nc.p...p.p.p..p........P...PC.Pc..P...P..N.C.N............RBAKAB.R",
+          "fen": "1rbaka2r/9/2n1b1nc1/p3p1p1p/2p6/2P3PC1/Pc2P3P/2N1C1N2/9/1RBAKAB1R",
+          "corners": [
+            [
+              672.3486328125,
+              747.8251953125
+            ],
+            [
+              76.5966796875,
+              745.798828125
+            ],
+            [
+              70.517578125,
+              71.0185546875
+            ],
+            [
+              672.3486328125,
+              71.0185546875
+            ]
+          ],
+          "raw": ".rbaka..r...........n.b.nc.p...p.p.p..p........P...PC.Pc..P...P..N.C.N............RBAKAB.R",
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "evaluation/real_images/real_022_screen_midgame_red_top.png",
+      "expected_fen": "4kabr1/4a4/2n1b1nc1/pc6p/2p1C1p2/7R1/P1PrN1P1P/4C1N2/9/R1BAKAB2",
+      "results": {
+        "auto_L0": {
+          "symbols": "...anpbr.....p......n.b.nc.pc......p..p.C.p.........N.N.PnN.P.P....C.N...........N.CPCPC..",
+          "fen": "3anpbr1/4p4/2n1b1nc1/pc6p/2p1C1p2/7N1/N1PnN1P1P/4C1N2/9/N1CPCPC2",
+          "correct": 77,
+          "extra": 1,
+          "wrong_piece": 12,
+          "exact": 0
+        },
+        "auto_L2": {
+          "symbols": "....kabr.....a......n.b.nc.pc......p..p.C.p.........R.P.PrN.P.P....C.N...........R.BAKAB..",
+          "fen": "4kabr1/4a4/2n1b1nc1/pc6p/2p1C1p2/7R1/P1PrN1P1P/4C1N2/9/R1BAKAB2",
+          "correct": 90,
+          "exact": 1
+        },
+        "auto_onnx": {
+          "symbols": "....kabr.....a......n.b.nc.pc......p..p.C.p.........R.P.PrN.P.P....C.N...........R.BAKAB..",
+          "fen": "4kabr1/4a4/2n1b1nc1/pc6p/2p1C1p2/7R1/P1PrN1P1P/4C1N2/9/R1BAKAB2",
+          "corners": [
+            [
+              552.5537109375,
+              589.2119140625
+            ],
+            [
+              78.1884765625,
+              587.576171875
+            ],
+            [
+              74.9169921875,
+              49.4169921875
+            ],
+            [
+              554.189453125,
+              49.4169921875
+            ]
+          ],
+          "raw": "....kabr.....a......n.b.nc.pc......p..p.C.p.........R.P.PrN.P.P....C.N...........R.BAKAB..",
+          "correct": 90,
+          "exact": 1
+        },
+        "manual_L0": {
+          "symbols": "...anpbr.....p......n.b.nn.pp......p..p.C.p.........N.P.PrN.P.P....C.N...........N.CPCPB..",
+          "fen": "3anpbr1/4p4/2n1b1nn1/pp6p/2p1C1p2/7N1/P1PrN1P1P/4C1N2/9/N1CPCPB2",
+          "correct": 78,
+          "extra": 1,
+          "wrong_piece": 11,
+          "exact": 0
+        },
+        "manual_L2": {
+          "symbols": "...a.pbr.....p......n.b.n..p.......p..p.C.p...........P.PrN.P.P....C.N..............P..B..",
+          "fen": "3a1pbr1/4p4/2n1b1n2/p7p/2p1C1p2/9/P1PrN1P1P/4C1N2/9/3P2B2",
+          "correct": 78,
+          "extra": 1,
+          "missing": 8,
+          "wrong_piece": 3,
+          "exact": 0
+        },
+        "manual_onnx": {
+          "symbols": "....kabr.....a......n.b.nc.pc......p..p.C.p.........R.P.PrN.P.P....C.N...........R.BAKAB..",
+          "fen": "4kabr1/4a4/2n1b1nc1/pc6p/2p1C1p2/7R1/P1PrN1P1P/4C1N2/9/R1BAKAB2",
+          "corners": [
+            [
+              554.5208129882812,
+              589.0416870117188
+            ],
+            [
+              77.375,
+              589.0416870117188
+            ],
+            [
+              77.375,
+              50.25
+            ],
+            [
+              554.5208129882812,
+              50.25
+            ]
+          ],
+          "raw": "....kabr.....a......n.b.nc.pc......p..p.C.p.........R.P.PrN.P.P....C.N...........R.BAKAB..",
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "evaluation/real_images/real_023_qqchess_live_midgame_red_top.png",
+      "expected_fen": "4kabr1/4a4/2n1bc2n/p3p1pCp/1c1r5/6P1P/P3P4/2N1BCN2/4A4/R3KABR1",
+      "results": {
+        "auto_L0": {
+          "symbols": "....npbr.....p......n.bn..np...p.pCp.n.r...........P.PP...P......N.CCN......P....N...CPCN.",
+          "fen": "4npbr1/4p4/2n1bn2n/p3p1pCp/1n1r5/6P1P/P3P4/2N1CCN2/4P4/N3CPCN1",
+          "correct": 78,
+          "wrong_piece": 12,
+          "exact": 0
+        },
+        "auto_L2": {
+          "symbols": "....kabr.....a......n.bc..np...p.pCp.c.r...........P.PP...P......N.BCN......A....R...KABR.",
+          "fen": "4kabr1/4a4/2n1bc2n/p3p1pCp/1c1r5/6P1P/P3P4/2N1BCN2/4A4/R3KABR1",
+          "correct": 90,
+          "exact": 1
+        },
+        "auto_onnx": {
+          "symbols": "....kabr.....a......n.bc..np...p.pCp.c.r...........P.PP...P......N.BCN......A....R...KABR.",
+          "fen": "4kabr1/4a4/2n1bc2n/p3p1pCp/1c1r5/6P1P/P3P4/2N1BCN2/4A4/R3KABR1",
+          "corners": [
+            [
+              452.083984375,
+              539.00537109375
+            ],
+            [
+              55.70703125,
+              536.3271484375
+            ],
+            [
+              55.70703125,
+              99.77685546875
+            ],
+            [
+              452.083984375,
+              91.7421875
+            ]
+          ],
+          "raw": "....kabr.....a......n.bc..np...p.pCp.c.r...........P.PP...P......N.BCN......A....R...KABR.",
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "evaluation/real_images/real_024_qqchess_live_sparse_midgame_red_top.png",
+      "expected_fen": "1r2kabr1/4a4/2n1b4/pcp5p/4R4/2P3B2/PR1CN3n/4C4/9/2BAKA3",
+      "results": {
+        "auto_L0": {
+          "symbols": ".r..npbr.....p......n.b....pcp.....p....N......P...C..PN.NN...n....C...............CPCP...",
+          "fen": "1r2npbr1/4p4/2n1b4/pcp5p/4N4/2P3C2/PN1NN3n/4C4/9/2CPCP3",
+          "correct": 79,
+          "wrong_piece": 11,
+          "exact": 0
+        },
+        "auto_L2": {
+          "symbols": ".r..kabr.....a......n.b....pcp.....p....R......P...B..PR.CN...n....C...............BAKA...",
+          "fen": "1r2kabr1/4a4/2n1b4/pcp5p/4R4/2P3B2/PR1CN3n/4C4/9/2BAKA3",
+          "correct": 90,
+          "exact": 1
+        },
+        "auto_onnx": {
+          "symbols": ".r..kabr.....a......n.b....pcp.....p....R......P...B..PR.CN...n....C...............BAKA...",
+          "fen": "1r2kabr1/4a4/2n1b4/pcp5p/4R4/2P3B2/PR1CN3n/4C4/9/2BAKA3",
+          "corners": [
+            [
+              452.083984375,
+              539.00537109375
+            ],
+            [
+              55.70703125,
+              536.3271484375
+            ],
+            [
+              55.70703125,
+              91.7421875
+            ],
+            [
+              452.083984375,
+              94.42041015625
+            ]
+          ],
+          "raw": ".r..kabr.....a......n.b....pcp.....p....R......P...B..PR.CN...n....C...............BAKA...",
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    },
+    {
+      "path": "evaluation/real_images/real_025_qqchess_live_sparse_midgame_red_bottom.png",
+      "expected_fen": "C2k1ab2/4a4/2c1b1n2/p5p1p/3r5/2p1C1P2/PR2P3P/N1n1B4/4A4/2B1KA3",
+      "results": {
+        "auto_L0": {
+          "symbols": "C..n.pb......p......p.b.n..p.....p.p...r.......p.C.P..PR..P...PN.n.C........P......C.CP...",
+          "fen": "C2n1pb2/4p4/2p1b1n2/p5p1p/3r5/2p1C1P2/PR2P3P/N1n1C4/4P4/2C1CP3",
+          "correct": 81,
+          "wrong_piece": 9,
+          "exact": 0
+        },
+        "auto_L2": {
+          "symbols": "C..k.ab......a......c.b.n..p.....p.p...r.......p.C.P..PR..P...PN.n.B........A......B.KA...",
+          "fen": "C2k1ab2/4a4/2c1b1n2/p5p1p/3r5/2p1C1P2/PR2P3P/N1n1B4/4A4/2B1KA3",
+          "correct": 90,
+          "exact": 1
+        },
+        "auto_onnx": {
+          "symbols": "C..k.ab......a......c.b.n..p.....p.p...r.......p.C.P..PR..P...PN.n.B........A......B.KA...",
+          "fen": "C2k1ab2/4a4/2c1b1n2/p5p1p/3r5/2p1C1P2/PR2P3P/N1n1B4/4A4/2B1KA3",
+          "corners": [
+            [
+              55.70703125,
+              97.0986328125
+            ],
+            [
+              454.76220703125,
+              89.06396484375
+            ],
+            [
+              452.083984375,
+              536.3271484375
+            ],
+            [
+              55.70703125,
+              544.36181640625
+            ]
+          ],
+          "raw": "C..k.ab......a......c.b.n..p.....p.p...r.......p.C.P..PR..P...PN.n.B........A......B.KA...",
+          "correct": 90,
+          "exact": 1
+        }
+      }
+    }
+  ]
+}
