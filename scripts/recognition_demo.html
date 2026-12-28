@@ -1,166 +1,171 @@
 <!doctype html>
 <html lang="zh-CN">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>棋盘图识别 · cchlink</title>
-<style>
-  * {box-sizing:border-box}
-  body {margin:0;background:#f6f4ee;color:#2c3027;font-family:"Source Sans 3","Microsoft YaHei",sans-serif}
-  main {max-width:1080px;margin:auto;padding:32px 24px 56px}
-  header {border-bottom:1px solid #bcbcad;padding-bottom:20px;margin-bottom:22px}
-  h1 {font:600 clamp(32px,5vw,52px)/1.2 "STSong","SimSun",serif;margin:0 0 10px}
-  p {margin:0;color:#555d51} h2 {font-size:17px;margin:0 0 12px}
-  button,input,textarea {font:inherit}
-  button {cursor:pointer;background:#fffdf7;border:1px solid #b6b9aa;color:inherit;border-radius:6px;padding:8px 14px}
-  button:hover {background:#e8ebdf} button:disabled {cursor:wait;opacity:.55}
-  #choose {background:#314d3a;color:white;border-color:#314d3a}
-  nav {display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:20px}
-  nav span {color:#62685b;font-size:14px;margin-left:6px}
-  .pair {display:grid;grid-template-columns:1fr 1fr;gap:20px}
-  figure {margin:0;background:#fffdf8;border:1px solid #cfcec0;border-radius:8px;overflow:hidden}
-  figcaption {padding:12px 16px;border-bottom:1px solid #deded3;font-weight:600}
-  .frame {height:clamp(240px,39vw,410px);display:grid;grid-template:minmax(0,1fr) / minmax(0,1fr);place-items:center;background:#edede3}
-  .frame img {max-height:100%;max-width:100%;height:100%;width:100%;object-fit:contain}
-  .frame span {color:#717568;font-size:14px}
-  [hidden] {display:none!important}
-  #status {white-space:pre-line;min-height:24px;margin:14px 0;color:#435540}
-  .fen {background:white;padding:16px;border-radius:8px;border:1px solid #cfcec0}
-  .fen label {font-weight:600} .fen button {float:right;font-size:13px;padding:4px 12px}
-  textarea {width:100%;border:none;background:#f5f5ee;border-radius:4px;margin-top:10px;padding:10px;font-family:"IBM Plex Mono",monospace;resize:vertical}
-  details {margin-top:18px} summary {cursor:pointer;font-weight:600;margin-bottom:12px}
-  details img {width:100%;height:300px;object-fit:contain}
-  @media(max-width:640px){main{padding:20px 12px}.pair{gap:8px}.frame{height:205px}figcaption{padding:8px;font-size:14px}}
-</style>
-<main>
-  <header><h1>棋盘图识别</h1><p>上传棋盘照片或粘贴截图，识别棋子并生成布局 FEN。</p></header>
-  <nav aria-label="选择棋盘图片">
-    <label for="backend">识别模型</label>
-    <select id="backend"><option value="cchlink">cchlink · 四模型</option><option value="theone">TheOne1006 · 整盘 ONNX</option></select>
-    <button id="choose">选择图片</button><input hidden id="file" type="file" accept="image/*">
-    <span>试用示例</span>
-    <button data-sample="0">木盘开局</button><button data-sample="1">截图中局</button><button data-sample="2">截图残局</button>
-  </nav>
-  <div class="pair">
-    <figure><figcaption>输入原图</figcaption><div class="frame"><span>选择图片或按 Ctrl / ⌘ + V</span><img id="preview" alt="输入的棋盘原图" hidden></div></figure>
-    <figure><figcaption>识别局面</figcaption><div class="frame"><span>等待识别</span><img id="layout" alt="由识别结果重绘的棋盘" hidden></div></figure>
-  </div>
-  <p id="status" role="status"></p>
-  <section id="comparison" hidden>
-    <button id="compare">用另一模型对照</button>
-    <details id="diff" hidden><summary id="diffSummary"></summary><p id="diffList"></p></details>
-  </section>
-  <section class="fen"><label for="fen">棋盘布局 FEN</label><button id="copy" disabled>复制</button><textarea id="fen" readonly rows="2"></textarea></section>
-  <details hidden id="steps"><summary>查看定位与透视校正</summary><div class="pair">
-    <figure><figcaption>原图定位</figcaption><img id="original" alt="原图上的棋盘边界"></figure>
-    <figure><figcaption>校正棋盘</figcaption><img id="rectified" alt="透视校正后的棋盘"></figure>
-  </div></details>
-</main>
-<script>
-  const el = id => document.getElementById(id);
-  let busy = false;
-  let previewURL;
-  let lastFile;
-  const cache = new Map();
-  if (location.hash === '#theone') el('backend').value = 'theone';
-  const names = {K:'红帅',A:'红仕',B:'红相',N:'红马',R:'红车',C:'红炮',P:'红兵',
-                 k:'黑将',a:'黑士',b:'黑象',n:'黑马',r:'黑车',c:'黑炮',p:'黑卒','.':'空',x:'未知'};
-  el('compare').onclick = () => {
-    el('backend').value = el('backend').value === 'theone' ? 'cchlink' : 'theone';
-    recognize(() => lastFile);
-  };
-  function showComparison() {
-    el('comparison').hidden = false;
-    const both = cache.has('theone') && cache.has('cchlink');
-    el('diff').hidden = !both;
-    if (!both) return;
-    const changes = [];
-    const a = cache.get('theone').symbols;
-    const b = cache.get('cchlink').symbols;
-    for (let i=0; i<90; i++) {
-      if (a[i] !== b[i]) {
-        const coordinate = 'abcdefghi'[i%9] + (9-Math.floor(i/9));
-        changes.push(coordinate + '：' + names[a[i]] + ' / ' + names[b[i]]);
-      }
-    }
-    el('diffSummary').textContent = changes.length ? '查看 ' + changes.length + ' 个分歧位置' : '两个模型的 90 个交点一致';
-    el('diffList').textContent = changes.length ? '红方在下，按 ONNX / cchlink 顺序显示。' + changes.join('，') : '';
-  }
-  el('backend').onchange = () => { if (lastFile) recognize(() => lastFile); };
-  async function recognize(source) {
-    if (busy) return;
-    busy = true;
-    el('backend').disabled = true;
-    const buttons = document.querySelectorAll('nav button');
-    buttons.forEach(button => button.disabled = true);
-    el('fen').value = '';
-    el('copy').disabled = true;
-    el('copy').textContent = '复制';
-    el('steps').hidden = true;
-    el('comparison').hidden = true;
-    for (const id of ['preview','layout']) {
-      el(id).hidden = true;
-      el(id).previousElementSibling.hidden = false;
-    }
-    el('status').textContent = '正在识别…';
-    try {
-      const file = await source();
-      if (file !== lastFile) {
-        cache.clear();
-        el('diff').open = false;
-      }
-      lastFile = file;
-      if (file.size > 20 * 1024 ** 2) throw new Error('请选择 20 MB 以内的图片');
-      if (previewURL) URL.revokeObjectURL(previewURL);
-      previewURL = URL.createObjectURL(file);
-      el('preview').src = previewURL;
-      el('preview').hidden = false;
-      el('preview').previousElementSibling.hidden = true;
-      const backend = el('backend').value;
-      let result = cache.get(backend);
-      if (!result) {
-        const response = await fetch('/recognize', {
-          method:'POST', headers:{'X-Backend':backend}, body:file
-        });
-        result = await response.json();
-        if (!response.ok) throw new Error(result.error || '识别失败');
-        cache.set(backend, result);
-      }
-      for (const id of ['original','rectified','layout']) el(id).src = result[id];
-      el('layout').hidden = false;
-      el('layout').previousElementSibling.hidden = true;
-      el('fen').value = result.fen;
-      el('steps').hidden = false;
-      el('copy').disabled = !result.fen;
-      el('status').textContent = result.status;
-      showComparison();
-    } catch (error) {
-      el('status').textContent = '识别失败：' + error.message;
-    } finally {
-      busy = false;
-      el('backend').disabled = false;
-      buttons.forEach(button => button.disabled = false);
-    }
-  }
-  el('choose').onclick = () => el('file').click();
-  el('file').onchange = event => {
-    const file = event.target.files[0];
-    if (file) recognize(() => file);
-    event.target.value = '';
-  };
-  document.onpaste = event => {
-    const file = Array.from(event.clipboardData.files).find(item => item.type.startsWith('image/'));
-    if (file) {event.preventDefault(); recognize(() => file);}
-  };
-  document.querySelectorAll('[data-sample]').forEach(button => {
-    button.onclick = () => recognize(async () => {
-      const response = await fetch('/sample/' + button.dataset.sample);
-      if (!response.ok) throw new Error('未找到示例图片');
-      return response.blob();
-    });
-  });
-  el('copy').onclick = async () => {
-    try {await navigator.clipboard.writeText(el('fen').value); el('copy').textContent = '已复制';}
-    catch {el('fen').select(); el('status').textContent = '已选中 FEN，请按 Ctrl / ⌘ + C 复制。';}
-  };
-</script>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>棋盘图识别 · cchlink</title>
+  <link rel="stylesheet" href="/recognition_demo.css">
+  <script defer src="/board_state.js"></script>
+  <script defer src="/recognition_demo.js"></script>
+</head>
+<body>
+  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></symbol>
+    <symbol id="i-paste" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="5" rx="1.5"/><path d="M8 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M8 12h8M8 16h6"/></symbol>
+    <symbol id="i-zoom" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M4 10h10a6 6 0 1 1 0 12h-2M9 5l-5 5 5 5" transform="translate(0 -1.5)"/></symbol>
+    <symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 10a8.2 8.2 0 0 1 14.9-2L21 11M21 5v6h-6m5 3a8.2 8.2 0 0 1-14.9 2L3 13m0 6v-6h6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-compare" viewBox="0 0 24 24"><path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4m6 0h4a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-4m-3-2v20"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.4 2.65C12 12.4 12 13 12 14m0 3h.01"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M9 3H5Q3 3 3 5v4m12-6h4q2 0 2 2v4M3 15v4q0 2 2 2h4m12-6v4q0 2-2 2h-4M2 12h20"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M14 5l5 5m2-2L8 21H3v-5L16 3a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3Z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+  </svg>
+  <header class="top">
+    <div class="wrap">
+      <div class="brand"><span class="seal" aria-hidden="true">象</span><h1>棋盘识别</h1><span class="wordmark">CCHLINK</span></div>
+      <div class="support"><span class="local">本机识别</span>
+        <button class="plain" id="help" aria-label="使用帮助"><svg><use href="#i-info"/></svg><span>使用帮助</span></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="toolbar">
+      <div class="import">
+        <button id="choose" class="primary"><svg><use href="#i-upload"/></svg>选择图片</button>
+        <input hidden id="file" type="file" accept="image/*">
+        <button id="paste"><svg><use href="#i-paste"/></svg>粘贴截图<kbd>Ctrl V</kbd></button>
+      </div>
+      <div class="samples" aria-label="试用示例">
+        <span>示例</span>
+        <button data-sample="0">木盘开局</button>
+        <button data-sample="1">截图中局</button>
+        <button data-sample="2">截图残局</button>
+      </div>
+      <label class="model select" title="识别模型">
+        <svg><use href="#i-layers"/></svg>
+        <select id="backend" aria-label="识别模型">
+          <option value="cchlink">四模型融合</option>
+          <option value="theone">整盘 ONNX</option>
+        </select>
+        <svg><use href="#i-down"/></svg>
+      </label>
+    </div>
+    <p id="notice" role="alert" hidden></p>
+    <nav class="mobile-tabs" aria-label="图片与棋盘">
+      <button data-tab="source">输入原图</button><button data-tab="result" aria-pressed="true">识别棋盘</button>
+    </nav>
+    <div class="workspace" id="workspace" data-tab="result">
+      <section class="panel source" id="sourcePanel" aria-label="输入原图">
+        <div class="panel-head">
+          <h2>输入原图</h2><span id="sourceName" class="tag"></span>
+          <button id="zoomSource" class="plain square push" aria-label="放大原图" title="放大原图" disabled><svg><use href="#i-zoom"/></svg></button>
+        </div>
+        <div class="frame source-frame" id="dropArea">
+          <button class="preview-open" id="openImage" aria-label="查看原图" disabled>
+            <img id="preview" alt="输入的棋盘原图" hidden>
+            <span id="emptySource">拖入图片或粘贴截图</span>
+          </button>
+        </div>
+        <div class="panel-foot">
+          <span class="hint" id="fileInfo">可直接拖入图片</span>
+          <button id="steps" class="plain push" disabled><svg><use href="#i-scan"/></svg>识别详情</button>
+        </div>
+      </section>
+      <section class="panel result" id="resultPanel" aria-label="识别棋盘">
+        <div class="panel-head">
+          <h2>识别棋盘</h2><span class="tag" id="viewLabel">原图视角</span>
+          <div class="actions push">
+            <button id="undo" class="plain" disabled aria-label="撤销" title="撤销 (Ctrl+Z)"><svg><use href="#i-undo"/></svg><span>撤销</span></button>
+            <button id="flip" class="plain" disabled><svg><use href="#i-flip"/></svg><span>翻转</span></button>
+            <button class="plain square" id="zoomBoard" aria-label="放大棋盘" title="放大棋盘" disabled><svg><use href="#i-zoom"/></svg></button>
+          </div>
+        </div>
+        <div class="frame board-frame" id="boardFrame">
+          <div id="board" role="group" aria-label="可编辑棋盘" hidden>
+            <svg id="grid" viewBox="0 0 900 1000" aria-hidden="true">
+              <rect x="39" y="39" width="822" height="922" stroke-width="5"/>
+              <rect x="50" y="50" width="800" height="900"/>
+              <path d="M350 50l200 200m0-200L350 250m0 500 200 200m0-200L350 950"/>
+              <g id="lines"></g>
+              <g class="river"><text x="250" y="522">楚 河</text><text x="650" y="522">漢 界</text></g>
+            </svg>
+            <div id="points"></div>
+          </div>
+          <span id="emptyResult">等待识别</span>
+        </div>
+        <div class="panel-foot">
+          <label class="orient">原图红方
+            <span class="select"><select id="orientation" aria-label="原图红方位置" disabled>
+              <option value="unknown" disabled>待确定</option><option value="red_top">在上</option><option value="red_bottom">在下</option>
+            </select><svg><use href="#i-down"/></svg></span>
+          </label>
+          <button id="compare" class="plain push" disabled title="用另一模型对照"><svg><use href="#i-compare"/></svg><span>模型对照</span></button>
+        </div>
+      </section>
+      <div id="loading" hidden role="status"><span><i></i>正在识别棋盘…</span></div>
+    </div>
+    <div class="review" id="review" hidden>
+      <span id="reviewText" role="status"></span>
+      <button id="nextPoint" hidden>下一处</button>
+    </div>
+    <section class="fen">
+      <div class="fen-title"><label for="fen">棋盘布局 FEN</label><span>红方在下</span></div>
+      <textarea id="fen" aria-label="棋盘布局 FEN" readonly rows="1" spellcheck="false" placeholder="等待识别"></textarea>
+      <button class="primary" id="copy" disabled><svg><use href="#i-copy"/></svg><span>复制 FEN</span></button>
+    </section>
+    <div class="tips"><span><svg><use href="#i-edit"/></svg>点击棋子或空位即可改子</span><span class="hint" id="stats"></span></div>
+  </main>
+  <div id="dragMask" hidden><span>松开以识别图片</span></div>
+  <div id="toast" role="status" hidden></div>
+  <dialog id="editor" aria-labelledby="editTitle">
+    <div class="dialog-head">
+      <canvas id="crop" width="144" height="144" role="img" aria-label="校正图的对应交点"></canvas>
+      <div><h2 id="editTitle">编辑交点</h2><span id="cropLabel" class="hint"></span></div>
+      <button class="plain square push" data-close aria-label="关闭"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <div id="suggestion" hidden>
+      <div id="predictions"></div>
+      <div class="edit-actions"><button id="keep">保留当前</button><button id="adopt" class="primary">采纳建议</button></div>
+    </div>
+    <div id="palette"></div>
+    <div class="edit-actions"><button id="remove"><svg><use href="#i-trash"/></svg><span>清空此格</span></button><button data-close>取消</button></div>
+  </dialog>
+  <dialog id="viewer" aria-labelledby="viewerTitle">
+    <div class="dialog-head">
+      <h2 id="viewerTitle">放大查看</h2>
+      <div class="viewer-tools push">
+        <button id="smaller" aria-label="缩小">−</button><button id="fit">适应</button><button id="bigger" aria-label="放大">+</button>
+        <button id="viewFlip" hidden aria-label="翻转棋盘"><svg><use href="#i-flip"/></svg></button>
+        <button class="plain square" data-close aria-label="关闭"><svg><use href="#i-close"/></svg></button>
+      </div>
+    </div>
+    <div class="viewport"><div id="zoomContent"><img id="zoomImage" alt="放大原图"></div></div>
+  </dialog>
+  <dialog id="details" aria-labelledby="detailsTitle">
+    <div class="dialog-head"><h2 id="detailsTitle">识别详情</h2>
+      <button class="plain square push" data-close aria-label="关闭"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <p id="status"></p>
+    <div class="diagnostics">
+      <figure><figcaption>棋盘定位</figcaption><img id="original" alt="棋盘边界"></figure>
+      <figure><figcaption>透视校正</figcaption><img id="rectified" alt="校正后的棋盘"></figure>
+    </div>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <div class="dialog-head"><h2 id="guideTitle">使用帮助</h2><button class="plain square push" data-close aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+    <dl>
+      <dt>导入图片</dt><dd>选择、拖入或粘贴一张不超过 20 MB 的棋盘图片。图片仅在本机识别。打开页面会先展示一张中局示例。</dd>
+      <dt>核对方向</dt><dd>棋盘默认按原图显示。若红黑方判断有误，设置“原图红方”的位置。翻转仅切换查看视角，复制的 FEN 一律为红方在下。</dd>
+      <dt>修改棋子</dt><dd>点交点换子、补子或清空。问号表示该格待确认。用撤销或 Ctrl / ⌘ + Z 回退一步。换图或刷新页面后，修改不会保留。</dd>
+      <dt>对照识别结果</dt><dd>点击“模型对照”，逐格核对高亮处，选择保留或采纳。对照不会自动替换当前棋盘。</dd>
+      <dt>复制布局</dt><dd>确认朝向及所有问号后，可复制布局 FEN。内容仅包含棋子位置，不含轮到哪方走棋。</dd>
+    </dl>
+  </dialog>
+</body>
 </html>

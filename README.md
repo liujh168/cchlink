@@ -130,8 +130,7 @@ v6 的目标是优先提升真实照片外圈有子召回，同时用空棋盘�
 
 ### 识别棋盘
 
-本地浏览器 Demo 支持上传照片、粘贴截图和点击示例，展示原图定位、透视校正、
-识别局面以及可复制的棋盘布局 FEN。在项目根目录运行：
+本地页面支持按原图核对棋盘、手动改子、对照两个模型并复制布局 FEN。在项目根目录运行：
 
 ```bash
 python scripts/recognition_demo.py
@@ -141,15 +140,24 @@ python scripts/recognition_demo.py
 自动选择 CUDA 或 CPU。只有单个权重时可加 `--model data/models/checkpoint_standard_v4.pth`。
 交互参考 [Chinese Chess Recognition](https://huggingface.co/spaces/yolo12138/Chinese_Chess_Recognition)。
 
-页面上方的“识别模型”可在 cchlink 和 TheOne1006 整盘 ONNX 间切换，选图后切换会重新识别同一张图。
+1. **导入图片。** 页面会先识别内置的“截图中局”示例。选择、拖入或粘贴自己的棋盘图片即可替换，单张不超过 20 MB。图片在本机处理。
+2. **核对朝向。** 识别棋盘默认与原图同向。“翻转”只改变查看视角，棋子文字保持正立。若判断有误，选择“原图红方”在上或在下，导出的布局 FEN 会随之校正为红方在下。
+3. **修正棋子。** 点棋子或空位可换子、补子或清空。点“撤销”或按 Ctrl / ⌘ + Z 回退。放大后也能编辑。窄屏上可在原图和棋盘间切换。
+4. **对照模型。** 点“模型对照”查看另一模型的判断，原有修改会保留。点高亮的交点保留当前结果或单独采纳另一模型的建议。绿色圆点标记修改或已核对的位置。
+5. **复制布局。** 出现问号时，先逐个补子或确认为空位。朝向不明时需先指定原图红方位置。修改后 FEN 同步更新，仅包含棋盘布局。换图、重新识别或刷新前请复制所需结果。
+
+页面上方的模型菜单可在 cchlink 和 TheOne1006 整盘 ONNX 间切换，切换会重新识别同一张图。
 ONNX 使用 CPU 推理。首次在其他机器运行该后端时，执行 `python -m pip install -e ".[onnx]"`，
 将 [四角模型](https://huggingface.co/spaces/yolo12138/Chinese_Chess_Recognition/resolve/main/onnx/pose/4_v6-0301.onnx)
 和 [整盘模型](https://huggingface.co/spaces/yolo12138/Chinese_Chess_Recognition/resolve/main/onnx/layout_recognition/nano_v3-0319.onnx)
-放入 `data/models/theone1006/`。若检测到未知交点，页面圈出待核对的位置并暂停导出 FEN。
+放入 `data/models/theone1006/`。
 [模型版本、A/B/C 对照与复现命令](evaluation/theone_comparison.md)
 
-如需优先试用整盘 ONNX，可在 Demo 地址末尾加 `/#theone`。识别后点击“用另一模型对照”，
-可复用同一张图并按红方在下的坐标查看两种结果的分歧。[外部真实图对照与复现方法](evaluation/external_trial.md)
+如需优先试用整盘 ONNX，可在 Demo 地址末尾加 `/#theone`。[外部真实图对照与复现方法](evaluation/external_trial.md)
+
+本地页面使用 `POST /recognize` 返回的 `image_symbols`，从原图左上角开始逐行排列 90 个交点。空位为 `.`，待确认为 `x`。
+`orientation` 表示原图朝向，取值为 `red_top`、`red_bottom` 或 `unknown`。原有 `symbols` 和 `fen` 字段保留识别管线的结果。
+可用 `python -m pytest tests/test_recognition_demo.py` 验证接口，用 `node --test tests/board_state.test.mjs` 验证编辑和导出逻辑。启动页面无需 Node.js。
 
 ```bash
 python scripts/predict.py photo.jpg -m data/models/checkpoint_standard_v4.pth -v
