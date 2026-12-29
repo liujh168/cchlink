@@ -2,7 +2,6 @@ import argparse
 import ctypes
 import sys
 import time
-from ctypes import wintypes
 from datetime import datetime
 from pathlib import Path
 
@@ -33,7 +32,10 @@ FEN_TO_PIECE = {fen: piece for piece, fen in PIECE_TO_FEN.items()}
 
 
 if sys.platform == "win32":
+    from ctypes import wintypes
+
     user32 = ctypes.windll.user32
+    EnumWindowsProc = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
 else:
     user32 = None
 
@@ -49,9 +51,6 @@ class RECT(ctypes.Structure):
 
 class POINT(ctypes.Structure):
     _fields_ = [("x", ctypes.c_long), ("y", ctypes.c_long)]
-
-
-EnumWindowsProc = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
 
 
 def make_dpi_aware() -> None:
