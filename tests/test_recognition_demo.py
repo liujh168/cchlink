@@ -1,6 +1,8 @@
 import io
 import json
+import sys
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import numpy as np
 import pytest
@@ -97,10 +99,63 @@ def test_opening_orientation_ignores_red_background_or_local_marks(photo):
     assert demo.photo_orientation(result, photo) == "red_bottom"
 
 
+@pytest.mark.parametrize(
+    ("device", "cuda_available", "expected"),
+    [(None, True, "CUDA"), ("cpu", True, "CPU"), (None, False, "CPU"), ("cuda", False, "CPU")],
+)
+def test_onnx_providers(monkeypatch, device, cuda_available, expected):
+    cpu = [theone.CPU_EP]
+    cuda = [theone.CUDA_EP, theone.CPU_EP]
+    sessions = []
+
+    def create(path, *, sess_options, providers):
+        sessions.append(providers)
+        return SimpleNamespace(get_providers=lambda: providers)
+
+    ort = SimpleNamespace(
+        SessionOptions=SimpleNamespace,
+        get_available_providers=lambda: cuda if cuda_available else cpu,
+        InferenceSession=create,
+    )
+    monkeypatch.setitem(sys.modules, "onnxruntime", ort)
+    model = theone.TheOne(device=device)
+    assert sessions == [cuda if expected == "CUDA" else cpu] * 2
+    assert model.devices == (expected, expected)
+
+
+def test_onnx_cuda_failure_retries_cpu_and_reports_active_sessions(monkeypatch):
+    cpu, cuda = [theone.CPU_EP], [theone.CUDA_EP, theone.CPU_EP]
+    pose, layout = Mock(), Mock()
+    pose.get_providers.return_value = cuda
+    layout.get_providers.return_value = cpu
+    create = Mock(side_effect=[pose, RuntimeError("CUDA init failed"), layout])
+    ort = SimpleNamespace(
+        SessionOptions=SimpleNamespace,
+        get_available_providers=lambda: cuda,
+        InferenceSession=create,
+    )
+    monkeypatch.setitem(sys.modules, "onnxruntime", ort)
+    model = theone.TheOne()
+    assert create.call_args.kwargs["providers"] == cpu
+    assert model.devices == ("CUDA", "CPU")
+
+    pose.get_inputs.return_value = [SimpleNamespace(name="image")]
+    pose.run.side_effect = [RuntimeError("CUDA run failed"), ("ok",)]
+
+    def set_providers(providers):
+        pose.get_providers.return_value = providers
+
+    pose.set_providers.side_effect = set_providers
+    assert theone._infer(model.pose, np.zeros((2, 2, 3))) == ("ok",)
+    pose.set_providers.assert_called_once_with(cpu)
+    assert model.devices == ("CPU", "CPU")
+
+
 def fake_theone(monkeypatch, image_symbols, inverted):
     # 保留真实的透视变换和方向规范化，仅替换四角定位和模型分数。
     model = theone.TheOne.__new__(theone.TheOne)
-    model.layout = None
+    model.pose = SimpleNamespace(get_providers=lambda: [theone.CUDA_EP, theone.CPU_EP])
+    model.layout = SimpleNamespace(get_providers=lambda: [theone.CPU_EP])
     corners = np.roll(CORNERS, 2, axis=0) if inverted else CORNERS
     monkeypatch.setattr(model, "locate", lambda image: corners)
     raw = image_symbols[::-1] if inverted else image_symbols
@@ -116,7 +171,11 @@ def test_theone_accounts_for_both_corner_order_and_fen_rotation(
 ):
     symbols = SYMBOLS[::-1] if orientation == "red_top" else SYMBOLS
     model = fake_theone(monkeypatch, symbols, inverted)
-    check_board(demo.recognize_theone(photo, model), orientation)
+    payload = demo.recognize_theone(photo, model)
+    check_board(payload, orientation)
+    assert payload["device"] == "CUDA + CPU"
+    assert "定位 CUDA · 棋子识别 CPU" in payload["status"]
+    assert payload["elapsed_ms"] >= 0
 
 
 def test_theone_unknown_orientation_keeps_photo_order(photo, monkeypatch):

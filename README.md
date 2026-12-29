@@ -1,7 +1,32 @@
 # 中国象棋棋盘 FEN 识别
 
 从中国象棋照片或截图识别棋盘，输出红方在下的 FEN 布局。
-首次使用可先看[环境要求](#环境要求)和[本地识别页面](#识别棋盘)。
+可以直接打开[橘中识局](https://cchlink.liujh168.com/)。使用桌面 Python 版可先看[环境要求](#环境要求)和[本地识别页面](#识别棋盘)。
+
+## 橘中识局 PWA
+
+1. 拍照、选择文件或粘贴截图。首次识别按提示下载约 64.1 MB 的运行库与模型。也可以直接手动摆子。
+2. 对照原图核对棋盘。点击交点可补子、换子或清空。原图红方位置决定 FEN 方向，翻转只改变显示。方向不明或有问号时先确认再复制。
+3. 「复制 FEN」只复制布局。每次识别后手选红方走或黑方走，应用会把完整 FEN 写入目标网址的片段。[潇湘棋士棋桌](https://jqxq.liujh168.com/)会先请你确认导入，[橘中问谱](https://jqxq.liujh168.com/wenpu/)直接载入局面。
+
+识别在浏览器的独立工作线程中执行，优先使用 WebGPU，失败时回退到单线程 WASM。照片不上传。离线缓存保存应用、示例和识别包，不保存用户的照片或棋盘草稿。看到「可离线识别」后就能断网重开，缓存被系统回收后需重新下载。棋桌、问谱分别加载。安装到主屏幕后，首次打开请联网检查离线状态。
+
+### 构建与验收
+
+使用 Node.js 22+、npm 和 Python 3.10+。将[四角模型](https://huggingface.co/spaces/yolo12138/Chinese_Chess_Recognition/resolve/4bcaf91777effa645040ee76d008d45c2ffc03f3/onnx/pose/4_v6-0301.onnx)和[整盘模型](https://huggingface.co/spaces/yolo12138/Chinese_Chess_Recognition/resolve/4bcaf91777effa645040ee76d008d45c2ffc03f3/onnx/layout_recognition/nano_v3-0319.onnx)按原文件名放入 `data/models/theone1006/`。构建会核验两个文件的 SHA-256。来源和许可见[第三方声明](web/notices.txt)。
+
+```sh
+npm ci --ignore-scripts
+npm test
+npm run build
+npm run preview
+```
+
+用浏览器打开 [127.0.0.1:7861](http://127.0.0.1:7861/)。发布目录为 `dist/`，生产环境使用 HTTPS。修改静态资源后重新构建，关闭旧标签页后再打开以启用新版本。
+
+- [浏览器验收脚本](tests/web_browser.js)供 Playwright CLI 的 `run-code --filename=tests/web_browser.js` 使用。先在独立测试会话中打开预览地址。脚本检查手机至桌面宽度、行棋方重选、两个导入地址、编辑撤销、断网重载和识别时的网络请求。
+- 如有两组评估图片及已装 Python ONNX 依赖的环境，可用 `node tests/web_inference_regression.mjs dist/runtime python` 对比两端推理。最后一个参数为 Python 可执行文件路径。
+- [发布与回退说明](deploy/README.md)包括独立域名的部署和[博客工具入口](https://www.liujh168.com/index.php/cavalier/)的更新。
 
 ## 真实图片识别基线
 
@@ -9,8 +34,8 @@
 |---|---:|---:|---:|
 | v4 单模型 L0 | 1806/2250（80.27%） | 1/25 | 未测 |
 | 四模型融合 L0 | 1835/2250（81.56%） | 1/25 | 未测 |
-| 四模型融合 L2（Demo 默认配置） | 2176/2250（96.71%） | 19/25 | 0/13 |
-| TheOne1006 ONNX | 2244/2250（99.73%） | 21/25 | 13/13 |
+| 四模型融合 L2 | 2176/2250（96.71%） | 19/25 | 0/13 |
+| TheOne1006 ONNX（页面默认） | 2244/2250（99.73%） | 21/25 | 13/13 |
 
 部分 L2 先验参考了固定回归图片，外部试用集又有 10 张来自同一款客户端。
 评估新场景时应单独统计整盘全对率，并检查两个后端的分歧。
@@ -19,7 +44,7 @@
 
 ## 技术方案
 
-默认的 cchlink 管线分五步处理图片。
+cchlink 管线分五步处理图片。
 
 1. **棋盘定位与校正** — 从轮廓和霍夫直线生成候选框，根据网格质量、长宽比和面积评分，再校正为 450×500 棋盘
 2. **交点定位** — 检测 9×10 个棋盘交点，以交点为中心截取棋子区域
@@ -27,7 +52,7 @@
 4. **方向与规则分析** — 自动判断红方方向，统一为红方在下，并执行保守纠错和静态合法性校验
 5. **FEN 组装** — 按规则拼接成 FEN 字符串
 
-可选的 [TheOne1006 后端](src/recognition/theone.py)用第一个 ONNX 模型定位四角，
+本地页面默认使用的 [TheOne1006 后端](src/recognition/theone.py)用第一个 ONNX 模型定位四角，
 再用第二个模型一次识别 90 个交点。遇到未知交点，页面会标出位置并暂停导出 FEN。
 
 ## 项目结构
@@ -66,7 +91,7 @@
 - Python 3.10+
 - 使用 `pip install -e .` 安装基础依赖
 - 使用 `pip install -e ".[dev]"` 安装开发依赖
-- 使用 `pip install -e ".[dev,onnx]"` 同时安装开发工具和 ONNX 后端
+- 开发工具和 ONNX 后端可用 `pip install -e ".[dev,onnx]"`（CPU）或 `pip install -e ".[dev,onnx-gpu]"`（CUDA 12.x、cuDNN 9）。两种运行库只装一种。
 
 模型权重保存在本地，安装依赖不会下载权重。已有权重时可直接[识别棋盘](#识别棋盘)。
 
@@ -136,8 +161,12 @@ v6 的目标是优先提升真实照片外圈有子召回，同时用空棋盘�
 python scripts/recognition_demo.py
 ```
 
-打开 [本地识别页面](http://127.0.0.1:7860)。默认使用本地 v4/v5/v6/v8 权重，
-自动选择 CUDA 或 CPU。只有单个权重时可加 `--model data/models/checkpoint_standard_v4.pth`。
+打开 [本地识别页面](http://127.0.0.1:7860)，默认使用「整盘 ONNX」（TheOne1006）。
+定位和棋子识别分别优先使用 CUDA，无法启用时各自回退到 CPU。页顶显示本次识别的设备和耗时，
+点「识别详情」可查看两个阶段各自使用的设备。耗时包含定位、透视校正和棋子识别，不含模型加载和页面渲染。
+需要强制使用 CPU 时，运行 `python scripts/recognition_demo.py --device cpu`。
+也可直接打开[四模型融合页面](http://127.0.0.1:7860/#cchlink)。服务启动时仍会加载
+cchlink 的 v4/v5/v6/v8 权重，自动选择 CUDA 或 CPU。只有单个 cchlink 权重时可加 `--model data/models/checkpoint_standard_v4.pth`。
 交互参考 [Chinese Chess Recognition](https://huggingface.co/spaces/yolo12138/Chinese_Chess_Recognition)。
 
 1. **导入图片。** 页面会先识别内置的“截图中局”示例。选择、拖入或粘贴自己的棋盘图片即可替换，单张不超过 20 MB。图片在本机处理。
@@ -146,14 +175,17 @@ python scripts/recognition_demo.py
 4. **对照模型。** 点“模型对照”查看另一模型的判断，原有修改会保留。点高亮的交点保留当前结果或单独采纳另一模型的建议。绿色圆点标记修改或已核对的位置。
 5. **复制布局。** 出现问号时，先逐个补子或确认为空位。朝向不明时需先指定原图红方位置。修改后 FEN 同步更新，仅包含棋盘布局。换图、重新识别或刷新前请复制所需结果。
 
-页面上方的模型菜单可在 cchlink 和 TheOne1006 整盘 ONNX 间切换，切换会重新识别同一张图。
-ONNX 使用 CPU 推理。首次在其他机器运行该后端时，执行 `python -m pip install -e ".[onnx]"`，
+在页面上方的「识别模型」菜单切换模型，会重新识别同一张图。
+首次配置整盘 ONNX 时，选择一种运行库。
+
+- NVIDIA 显卡配合 CUDA 12.x 和 cuDNN 9 时，执行 `python -m pip install -e ".[onnx-gpu]"`。
+  Windows 下可直接复用 CUDA 版 PyTorch 自带的动态库。若已安装 CPU 版，先执行 `python -m pip uninstall onnxruntime`。
+- 只使用 CPU 时，执行 `python -m pip install -e ".[onnx]"`。已安装 GPU 版的环境可直接用 `--device cpu`。
+
 将 [四角模型](https://huggingface.co/spaces/yolo12138/Chinese_Chess_Recognition/resolve/main/onnx/pose/4_v6-0301.onnx)
 和 [整盘模型](https://huggingface.co/spaces/yolo12138/Chinese_Chess_Recognition/resolve/main/onnx/layout_recognition/nano_v3-0319.onnx)
 放入 `data/models/theone1006/`。
-[模型版本、A/B/C 对照与复现命令](evaluation/theone_comparison.md)
-
-如需优先试用整盘 ONNX，可在 Demo 地址末尾加 `/#theone`。[外部真实图对照与复现方法](evaluation/external_trial.md)
+[模型版本、A/B/C 对照与复现命令](evaluation/theone_comparison.md) · [外部真实图对照与复现方法](evaluation/external_trial.md)
 
 本地页面使用 `POST /recognize` 返回的 `image_symbols`，从原图左上角开始逐行排列 90 个交点。空位为 `.`，待确认为 `x`。
 `orientation` 表示原图朝向，取值为 `red_top`、`red_bottom` 或 `unknown`。原有 `symbols` 和 `fen` 字段保留识别管线的结果。

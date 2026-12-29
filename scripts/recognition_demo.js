@@ -300,6 +300,8 @@ async function loadImage(source, label, sample = null, backend = el('backend').v
     el('original').src = result.original;
     el('rectified').src = result.rectified;
     el('status').textContent = models[backend] + ' · ' + result.status;
+    document.querySelector('.local').textContent = result.device ?
+      '本机 · ' + result.device + ' · ' + result.elapsed_ms + ' ms' : '本机识别';
     el('sourceName').textContent = label;
     el('sourceName').title = label;
     el('backend').value = backend;
@@ -348,6 +350,7 @@ el('compare').onclick = async () => {
 
 el('backend').onchange = event => {
   if (current) loadImage(() => current.file, current.label, current.sample, event.target.value);
+  else sampleImage();
 };
 el('choose').onclick = () => el('file').click();
 el('file').onchange = event => {
@@ -355,7 +358,7 @@ el('file').onchange = event => {
   if (file) loadImage(() => file, file.name);
   event.target.value = '';
 };
-function sampleImage(button) {
+function sampleImage(button = samples[1]) {
   const id = button.dataset.sample;
   loadImage(async signal => {
     const response = await fetch('/sample/' + id, {signal});
@@ -481,7 +484,8 @@ window.addEventListener('resize', () => {
   fitFen();
   if (el('viewer').open) sizeViewer();
 });
-if (location.hash === '#theone') el('backend').value = 'theone';
+const initialBackend = location.hash.slice(1);
+if (Object.hasOwn(models, initialBackend)) el('backend').value = initialBackend;
 if (/Mac/.test(navigator.platform)) document.querySelector('kbd').textContent = '⌘ V';
 setupBoard();
-sampleImage(samples[1]);
+sampleImage();

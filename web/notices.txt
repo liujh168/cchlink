@@ -1,0 +1,39 @@
+橘中识局 · CCHLINK
+图片在本机处理。识别用到的两份 ONNX 模型和浏览器运行库按需下载并离线缓存。
+示例为项目自行绘制的中炮对屏风马局面。
+
+Model attribution
+Chinese Chess Recognition — yolo12138 / TheOne1006 and contributors
+Model repository and MIT license declaration:
+https://huggingface.co/spaces/yolo12138/Chinese_Chess_Recognition/blob/4bcaf91777effa645040ee76d008d45c2ffc03f3/README.md
+Original model files (unmodified):
+onnx/pose/4_v6-0301.onnx
+https://huggingface.co/spaces/yolo12138/Chinese_Chess_Recognition/commit/10cae010ac34d88cd20d7514313cde5dfeabb43e
+onnx/layout_recognition/nano_v3-0319.onnx
+https://huggingface.co/spaces/yolo12138/Chinese_Chess_Recognition/commit/19a60be042982793322d36d51e8aecada98f0b76
+Related project: https://github.com/TheOne1006/chinese-chess-recognition
+
+ONNX Runtime Web v1.22.0
+Copyright (c) Microsoft Corporation
+https://github.com/microsoft/onnxruntime/tree/v1.22.0
+Additional notices for ONNX Runtime: ./third-party.txt
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

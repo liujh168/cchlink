@@ -128,6 +128,8 @@ def recognize(image, pipeline):
 def recognize_theone(image, model):
     start = perf_counter()
     result = model.read(image)
+    elapsed_ms = round((perf_counter() - start) * 1000)
+    pose_device, layout_device = model.devices
     original = image.copy()
     cv2.polylines(original, [result.corners.astype(np.int32)], True, (0, 220, 0), 3)
     # ONNX 四角从模型的 A0 起算，首边可能在照片下方。raw_symbols 与校正图
@@ -142,7 +144,7 @@ def recognize_theone(image, model):
     if inverted:
         rows = rectified.shape[0] - 1 - rows[::-1]
         cols = rectified.shape[1] - 1 - cols[::-1]
-    status = f"TheOne1006 ONNX · {perf_counter() - start:.2f} 秒"
+    status = f"TheOne1006 ONNX · 定位 {pose_device} · 棋子识别 {layout_device} · {elapsed_ms} ms"
     if orientation == "unknown":
         status += "\n原图朝向未能确定，请核对局面方向。"
     if result.fen:
@@ -161,6 +163,8 @@ def recognize_theone(image, model):
         grid={"rows": rows.tolist(), "cols": cols.tolist()},
         layout=image_url(layout),
         fen=result.fen or "",
+        device=pose_device if pose_device == layout_device else "CUDA + CPU",
+        elapsed_ms=elapsed_ms,
         symbols=result.symbols,
         image_symbols=image_symbols,
         orientation=orientation,
@@ -168,7 +172,7 @@ def recognize_theone(image, model):
     )
 
 
-def handler_for(pipeline):
+def handler_for(pipeline, *, device=None):
     lock = Lock()
     theone = None
     samples = {
@@ -229,7 +233,7 @@ def handler_for(pipeline):
                             if not all((MODEL_DIR / p).is_file() for p in (POSE, LAYOUT)):
                                 raise ValueError("缺少 ONNX 权重，请按 README 的说明下载")
                             try:
-                                theone = TheOne()
+                                theone = TheOne(device=device)
                             except ImportError as exc:
                                 raise ValueError('请安装可选依赖 pip install -e ".[onnx]"') from exc
                         payload = recognize_theone(image, theone)
@@ -263,14 +267,15 @@ def main():
     for path in paths:
         if not path.is_file():
             parser.error(f"找不到权重 {path}，可用 --model 指定已有 .pth 文件")
-    device = args.device or ("cuda" if torch.cuda.is_available() else "cpu")
+    device = "cuda" if args.device != "cpu" and torch.cuda.is_available() else "cpu"
     pipeline = Pipeline(
         [str(path) for path in paths],
         device=device,
         model_weights=None if args.model else DEFAULT_MODEL_WEIGHTS,
     )
-    with ThreadingHTTPServer(("127.0.0.1", args.port), handler_for(pipeline)) as server:
-        print(f"http://127.0.0.1:{server.server_port} ({device})", flush=True)
+    handler = handler_for(pipeline, device=args.device)
+    with ThreadingHTTPServer(("127.0.0.1", args.port), handler) as server:
+        print(f"http://127.0.0.1:{server.server_port} (cchlink: {device})", flush=True)
         server.serve_forever()
 
 

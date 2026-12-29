@@ -1,5 +1,7 @@
 """Two-stage TheOne1006 ONNX inference for RGB photos."""
 
+import logging
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -13,6 +15,9 @@ MODEL_DIR = Path(__file__).resolve().parents[2] / "data/models/theone1006"
 POSE = "4_v6-0301.onnx"
 LAYOUT = "nano_v3-0319.onnx"
 LABELS = np.array(list(".xKABNRCPkabnrcp"))
+CUDA_EP = "CUDAExecutionProvider"
+CPU_EP = "CPUExecutionProvider"
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -27,19 +32,54 @@ class BoardRead:
 def _infer(session, rgb):
     normalized = (rgb - np.array([123.675, 116.28, 103.53])) / [58.395, 57.12, 57.375]
     batch = np.ascontiguousarray(normalized.transpose(2, 0, 1)[None], dtype=np.float32)
-    return session.run(None, {session.get_inputs()[0].name: batch})
+    inputs = {session.get_inputs()[0].name: batch}
+    try:
+        return session.run(None, inputs)
+    except Exception as exc:
+        # Some CUDA failures surface only on the first run, outside ORT's EPFail retry.
+        if CUDA_EP not in session.get_providers():
+            raise
+        logger.warning("ONNX CUDA 推理失败，切换到 CPU 重试：%s", exc)
+        session.set_providers([CPU_EP])
+        return session.run(None, inputs)
 
 
 class TheOne:
-    def __init__(self, directory=MODEL_DIR, *, reference_center=True):
+    def __init__(self, directory=MODEL_DIR, *, reference_center=True, device=None):
         import onnxruntime as ort
+
+        if device not in (None, "cpu", "cuda"):
+            raise ValueError("device 必须是 cpu、cuda 或 None")
+        use_cuda = device != "cpu" and CUDA_EP in ort.get_available_providers()
+        if use_cuda and sys.platform == "win32":
+            # Load the CUDA and cuDNN DLLs bundled with PyTorch before creating sessions.
+            import torch  # noqa: F401
 
         options = ort.SessionOptions()
         options.intra_op_num_threads = 4
-        args = dict(sess_options=options, providers=["CPUExecutionProvider"])
-        self.pose = ort.InferenceSession(str(directory / POSE), **args)
-        self.layout = ort.InferenceSession(str(directory / LAYOUT), **args)
+
+        def open_session(name):
+            path = str(directory / name)
+            if use_cuda:
+                try:
+                    return ort.InferenceSession(
+                        path, sess_options=options, providers=[CUDA_EP, CPU_EP]
+                    )
+                except Exception as exc:
+                    logger.warning("%s 初始化 CUDA 失败，改用 CPU：%s", name, exc)
+            return ort.InferenceSession(path, sess_options=options, providers=[CPU_EP])
+
+        self.pose = open_session(POSE)
+        self.layout = open_session(LAYOUT)
         self.reference_center = reference_center
+
+    @property
+    def devices(self):
+        """Read both sessions after inference, including any automatic provider fallback."""
+        return tuple(
+            "CUDA" if CUDA_EP in session.get_providers() else "CPU"
+            for session in (self.pose, self.layout)
+        )
 
     def locate(self, rgb):
         h, w = rgb.shape[:2]

@@ -1,0 +1,10 @@
+# Use the same asset bytes for offline cache hashes across platforms.
+web/*.js text eol=lf
+web/*.css text eol=lf
+web/*.html text eol=lf
+web/*.svg text eol=lf
+web/*.webmanifest text eol=lf
+web/*.txt text eol=lf
+scripts/board_state.js text eol=lf
+deploy/*.sh text eol=lf
+deploy/*.conf text eol=lf

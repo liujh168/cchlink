@@ -23,3 +23,5 @@ data/raw/
 data/pieces_*/
 evaluation/generated_v2/
 output/
+node_modules/
+.playwright-cli/
